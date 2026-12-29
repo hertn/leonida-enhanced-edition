@@ -293,3 +293,6 @@ release on GitHub with the ELF and its SHA-256.
 
 Thanks to everyone who contributed to Leonida Enhanced Edition. Third-party code and its licences:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The idea for No Rubber Banding comes from [Honest Races](https://github.com/utachiwana/gta6-honest-races) by utachiwana, a mod for the PC. Its notes on how the game
+keeps a race close were a great help.
