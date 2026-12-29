@@ -94,6 +94,7 @@ static const struct pgroup GROUPS[] = {
   {"No relationship loss", 0, LINES(gRL)},
   {"No workout", 0, PAYLOAD_DATA(HAS_WORLD)},
   {"No rubber banding", 0, PAYLOAD_DATA(HAS_WORLD)},
+  {"Clothes at motorcycle bags", 0, PAYLOAD_DATA(HAS_WORLD)},
   LUCIA_FACES(LUCIA_SETTING)
   JASON_FACES(JASON_SETTING)
   FACE_JASON(JASON_HAIR_SETTING) JASON_FACES(JASON_HAIR_SETTING)

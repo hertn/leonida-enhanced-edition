@@ -14,6 +14,9 @@
 #define RACE_TABLE         0xCA04844u   /* cars that drive a route: u32 how many, the table at +4 (races.h) */
 #define RACE_ME            0xCA06B54u   /* i32: which of them is the player's, -1 = none */
 #define RACE_THREADS       0xE546320u   /* pointer to the list of script threads, u16 how many at +8 */
+#define BAG_SCRIPTS        0xAB70CD0u   /* pointer to the table of loaded scripts (bags.h) */
+#define BAG_LENGTH         0x2EDE2Du    /* bytes of code in the script gamemodes */
+#define BAG_AT             0x26DF8Cu    /* the place in it */
 #define FACE_LISTS         0xE55FB00u   /* pointer to the lists of body pieces, u32 how many before it (faces.h) */
 #define BODY_PRESETS       0xE67D168u   /* pointer to the list of presets: u32 how many groups, the groups at +8 (looks_body.h) */
 #define BODY_CLOTHES       0xE55FB70u   /* pointer to the lists of sets of clothes, as those of the pieces */

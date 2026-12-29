@@ -75,6 +75,9 @@ DATA = (
     ("Camera and controller 1", "FC_GCAM PAD0", "Freecam", "only while you fly"),
 )
 
+# Code of the game's scripts we change in memory: the script, its number, header, the names of the place and the length, bytes before the place, ours, the option
+SCRIPTS = (("gamemodes", "BAG_PROGRAM", "bags.h", "BAG_SCRIPTS", "BAG_LENGTH", "BAG_AT", "BAG_CODE", "BAG_BEFORE", "BAG_OURS", "Clothes at Motorcycle Bags"),)
+
 
 def table(head, rows):
     return ["| " + " | ".join(r) + " |" for r in (head, ["---"] * len(head), *rows)]
@@ -227,6 +230,19 @@ def data():
     return table(("Data", "Option", *VERSIONS, "More"), rows)
 
 
+def scripts():
+    rows = []
+    for script, number, header, loaded, length, place, code, before, ours, option in SCRIPTS:
+        text = read(header)
+        n = int(re.search(rf"define {before}\s+(\d+)", text)[1])
+        new = bytes_of(text, ours)
+        old = bytes_of(text, code)[n:n + len(new)]
+        rows.append((f"`{script}` (`{re.search(rf'define {number} +(0x[0-9A-F]+)u', text)[1]}`)", option,
+                     *(f"{at(g.names[place])} of {at(g.names[length])}" for g in GAMES), f"`{old.hex()}` becomes `{new.hex()}`"))
+        rows.append(("Pointer to the table of loaded scripts", "only read", *(at(g.names[loaded]) for g in GAMES), ""))
+    return table(("Script", "Option", *VERSIONS, "Bytes"), rows)
+
+
 def tabs():
     return table(("Tab", "Page number", "Key of the tab"),
                  [(title, f"`0x{page:08X}`", f"`0x{key:08X}`") for page, key, _, title in tabrows.TAB_HEADS])
@@ -264,7 +280,7 @@ def files():
     return ["Files there: " + ", ".join(f"`{f}`" for f in sorted(found)) + ", and the folder `radio/`."]
 
 
-PARTS = {"windows": windows, "places": places, "slots": slots, "free places": free_places, "gaps": gaps, "data": data, "tabs": tabs, "rows": rows_of_tabs, "ports": ports,
+PARTS = {"windows": windows, "places": places, "slots": slots, "free places": free_places, "gaps": gaps, "data": data, "scripts": scripts, "tabs": tabs, "rows": rows_of_tabs, "ports": ports,
          "files": files, **{f"all of {v}": (lambda g=g: full(g)) for v, g in zip(VERSIONS, GAMES)}}
 PART = re.compile(r"(<!-- made by compat_page\.py: ([^\n]+?) -->\n)(?:(?!<!-- made).)*?(<!-- end -->)", re.S)
 
