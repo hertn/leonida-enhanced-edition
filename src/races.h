@@ -52,6 +52,7 @@ static struct {
     const char *why;                   /* nothing is written for this reason, NULL = it is */
     float far_ahead, far_behind;                /* metres ahead and behind of the player, the most since the rows changed */
     uint32_t programs[64]; int running;
+    struct race_block other; int others;   /* race_other */
 } g_race;
 
 static int race_between(float v, float lo, float hi) { return v >= lo && v <= hi; }   /* not a number: no */
@@ -193,6 +194,16 @@ static void race_check(int ok, const char *text) {                 /* the CHECK 
     static const char *const KEYS[] = { RACE_KEY_BAND, RACE_KEY_EASY, RACE_KEY_HARD, RACE_KEY_VERY };
     for (int i = 0; i < 4; i++) check_value(KEYS[i], ok, "%s", text);
 }
+/* Cars drive a route with the player, but not with the numbers of a race: a chase, or a race we do not know. Said a few times in a game, for the log. */
+static void race_other(const struct race_car *c, int n, int me) {
+    int i = me == 0;
+    if (me < 0 || i >= n || me >= n || g_race.others >= 5 || c[i].route < 0x10000 || !memcmp(&c[i].b, &g_race.other, sizeof g_race.other)) return;
+    const struct race_block *b = &g_race.other;
+    g_race.other = c[i].b; g_race.others++;
+    lg("Race: none, but %d cars on a route have other numbers and are left alone: grip %d %g %g %g, power %g, held back %d, band %d %g %g %g %g %g, brakes %g, spin %d %g", n, b->grip_on,
+       (double)b->grip_near, (double)b->grip_far, (double)b->grip, (double)b->power, b->lead_on, b->band_on, (double)b->middle, (double)b->behind_m, (double)b->behind, (double)b->ahead_m,
+       (double)b->ahead, (double)b->brakes, b->spin_on, (double)b->spin[0]);
+}
 static void race_look(int64_t t) {
     static struct race_car c[RACE_CARS];
     uint32_t n = 0;
@@ -207,6 +218,7 @@ static void race_look(int64_t t) {
     }
     if (!cars) {                                                   /* between two parts of a race the table can be empty for a moment */
         if (g_race.on && t - g_race.seen >= RACE_GONE_MS) race_over();
+        if (!failed && !g_race.on) race_other(c, (int)n, me);
         race_check(failed ? CHECK_WRONG : CHECK_WAITS, failed ? "the table of cars on a route cannot be read or holds too many" : "no race runs");
         return;
     }

@@ -282,7 +282,7 @@ static void programs(void) {
         struct race_block b = other_block(i);
         race(6, 0, 1, 1); rows(1, 4);
         for (int c = 1; c < 6; c++) script_puts(c, b);
-        look(30); assert(!g_writes && !lines && is(3, &b));
+        look(30); assert(!g_writes && lines == 1 && strstr(logged, "none, but 6 cars on a route have other numbers") && is(3, &b));
         script_puts(2, g); look(12); assert(g_writes == 1 && is(3, &b) && !is(2, &g));
     }
 }

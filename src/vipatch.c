@@ -1250,7 +1250,7 @@ static const struct orow OROWS[] = {
     { OWNTOG_TITLE_59, OWNTOG_VAL_59, "vip_no_workout", "No workout", { "No workout" }, NULL, gmr_get, gmr_set },
     { OWNTOG_TITLE_68, OWNTOG_VAL_68, "vip_no_rubber_banding", "No rubber banding", { "No rubber banding" }, NULL, rbr_get, rbr_set },
     { OWNTOG_TITLE_69, OWNTOG_VAL_69, "vip_race_difficulty", "Race difficulty",
-      { "Race difficulty easy", "Race difficulty hard", "Race difficulty very hard" }, OR_RACE, rdr_get, rdr_set, 2 },
+      { "Race difficulty easy", "", "Race difficulty hard", "Race difficulty very hard" }, OR_RACE, rdr_get, rdr_set },
     { OWNTOG_TITLE_48, OWNTOG_VAL_48, "vip_jason_look", "Jason's look", { JASON_FACES(JASON_AS) }, OR_JASON, jar_get, jar_set },
     { OWNTOG_TITLE_57, OWNTOG_VAL_57, "vip_lucia_look", "Lucia's look", { LUCIA_FACES(LUCIA_AS) }, OR_LUCIA, lur_get, lur_set },
     { OWNTOG_TITLE_64, OWNTOG_VAL_64, "vip_jason_hair", "Jason's hair", { JASON_HAIRS }, OR_JASON_PART, jhr_get, jhr_set },
@@ -1279,6 +1279,7 @@ static const struct orow OROWS[] = {
 static int g_or_last[NOR];                     /* value shown at the last tick; -1 = not seen yet (reset per game) */
 static int or_here(const struct orow *r) {     /* this version of the game has every setting of the row */
     for (int k = 0; k < or_choices(r); k++) {
+        if (!*r->cfg[k]) continue;
         const struct pgroup *g = group_named(r->cfg[k]);
         if (!g || !supported_setting(g)) return 0;
     }
@@ -1291,7 +1292,7 @@ static void orow_tick(void) {
         const struct orow *r = &OROWS[i];
         if (!or_here(r)) continue;
         if (!row_here(r->title, joaat_l(r->key))) { g_or_last[i] = -1; continue; }
-        uint32_t min = (uint32_t)or_low(r), max = (uint32_t)or_high(r), v = 0;
+        uint32_t min = (uint32_t)or_low(r), max = (uint32_t)or_choices(r), v = 0;
         int cur = r->get ? r->get() : or_stored(r);
         if (g_or_last[i] < 0) {                            /* first sight: what is in the game, or settings.txt */
             v = (uint32_t)cur;
