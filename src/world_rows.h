@@ -34,17 +34,18 @@ struct wr_state {
     int want, clear, have;        /* the type last asked for; quiet polls; offset / fraction / clock hold a sample */
     int32_t offset, forced; float fraction; int64_t clock;
 };
-enum wr_action { WR_WAIT, WR_BUSY, WR_SET, WR_RELEASE, WR_FORGET, WR_TURN, WR_YIELD, WR_HURRY };
+enum wr_action { WR_WAIT, WR_BUSY, WR_SET, WR_RELEASE, WR_TURN, WR_YIELD, WR_HURRY };
 static void wr_init(struct wr_state *s) { memset(s, 0, sizeof *s); s->want = s->forced = -1; }
 
 /* A script can also ask for a weather by moving the day offset to a day that has it (0x14F29F0 in 01.002.001): the
    pin goes and no lock is left. That weather is the script's until the schedule moves on. A load or a time skip
-   changes the offset too, but with the clock. */
+   changes the offset too, but with the clock. An offset of 0 is never a wish: a script took its own back, or the game
+   put the story's season in, as it does a moment after a load. */
 static int wr_forced(struct wr_state *s, const struct wr_view *v) {
     int64_t dt = v->clock - s->clock;
     int moved = s->have && (v->offset != s->offset || v->fraction != s->fraction);
     if (!s->have || dt < 0 || dt > WF_JUMP * 60 || (v->w.pin >= 0 && v->w.pin == v->owned)) s->forced = -1;
-    else if (moved && v->w.pin < 0) s->forced = -2;    /* the type it brings shows from the next poll on */
+    else if (moved && v->w.pin < 0) s->forced = v->offset || v->fraction != 0 ? -2 : -1;   /* -2: the type it brings shows from the next poll on */
     else if (s->forced == -2) s->forced = v->w.cur;
     else if (s->forced != v->w.cur) s->forced = -1;
     s->have = 1; s->offset = v->offset; s->fraction = v->fraction; s->clock = v->clock;
@@ -82,7 +83,6 @@ static enum wr_action wr_decide(struct wr_state *s, const struct wr_view *v, int
     if (type < 0) {
         s->want = -1; s->clear = 0;
         if (v->ours) return v->ours < 0 ? WR_WAIT : w->pin < 0 ? WR_TURN : end;   /* over another pick of ours: first to its end */
-        if (v->owned >= 0 && w->pin != v->owned) return WR_FORGET;                /* a script's by now: it stays */
         return v->owned >= 0 && w->target < 0 ? WR_RELEASE : WR_WAIT;
     }
     if (forced && v->ours > 0) return WR_YIELD;            /* a script moved the day under our change: its weather comes out soon */
@@ -242,6 +242,7 @@ static void weather_row(const struct wr_box *b) {
         g_wr_asked = 0;
     }
     if (wr_view_read(&v, b)) return;               /* not loaded yet */
+    if (v.owned >= 0 && !v.ours && v.w.pin != v.owned) { wr_forget(&v, 0); v.owned = -1; }   /* a load or a script took our pin: the next one is not ours */
     int type = used ? wr_type(used) : -1;
     if (used && type == -1) return;                /* the weather table is being loaded */
     if (used && type < 0) { row_off(OWNTOG_VAL_46, WR_NAME[used], "this game does not have that weather"); g_wr_row.used = 0; return; }
@@ -249,9 +250,9 @@ static void weather_row(const struct wr_box *b) {
     wr_sky(&v, type, used, a == WR_SET);
     if ((a == WR_BUSY) != g_wr_busy) {
         g_wr_busy = a == WR_BUSY;
-        lg(g_wr_busy ? "Weather row: the game sets the weather itself (pin %d target %d hold %d override %d): %s waits"
-                     : "Weather row: the game let go (pin %d target %d hold %d override %d): %s again",
-           v.w.pin, v.w.target, v.w.hold, v.over, WR_NAME[used]);
+        lg(g_wr_busy ? "Weather row: the game sets the weather itself (pin %d target %d hold %d override %d day offset %d): %s waits"
+                     : "Weather row: the game let go (pin %d target %d hold %d override %d day offset %d): %s again",
+           v.w.pin, v.w.target, v.w.hold, v.over, v.offset, WR_NAME[used]);
     }
     if (g_wr_busy) g_wr_shown = 0;
     if (g_wr_busy && !g_wr_told) {
@@ -259,7 +260,6 @@ static void weather_row(const struct wr_box *b) {
         notify("Weather: the game sets its own now (a mission?). %s follows after it.", WR_NAME[used]);
     }
     if (a == WR_WAIT || a == WR_BUSY) return;
-    if (a == WR_FORGET) { wr_forget(&v, 0); return; }
     if (wr_hook(1)) {
         wr_forget(&v, 1);
         if (used) { row_off(OWNTOG_VAL_46, "Weather", WR_TAKEN); g_wr_row.used = 0; }

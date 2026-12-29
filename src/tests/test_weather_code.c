@@ -197,6 +197,7 @@ static void game(void) {                                  /* a new game at the t
 #ifdef SE_KEY
     lines_write(gSE, N_LINES(gSE), 0);
     memset(at(SE_KEY), 0, 8);
+    stub(SE_SWITCH, (void *)game_switch);
 #endif
     stub(GAME_LOCK, (void *)game_lock); stub(GAME_UNLOCK, (void *)game_unlock);
     stub(WR_SETCLOCK, (void *)game_setclock);
@@ -294,6 +295,24 @@ static void scripts(void) {
         assert(!BOX->change && BOX->refused == 1 && !BOX->req && (k ? B->target == 24 && B->t.length == 8000 : I32(WF_PINNED) == 24 && B->target == -1));
     }
 }
+/* the row on, then loads of a save whose day is moved: the story's season comes in seconds later and takes the day back. No script's wish. */
+static void after_a_load(int fix) {
+    for (int v = 1; v < WR_N; v++) for (int wait = 0; wait < 6; wait++) {
+        game(); g_on[0] = fix; load(16, SUMMER, 2, 0, 0); I32(OWNTOG_VAL_46) = v; seconds(30);
+        int type = B->pin;
+        for (int k = 0; k < 2; k++) {
+            assert(type >= 0 && BOX->owned == (uint32_t)type + 1);
+            logs[0] = last_note[0] = 0; look_at(type);
+            load(15, SPRING1, IS_HERE(gSE) && fix ? 2 : 1, IS_HERE(gSE) && fix ? 0 : 1, 4);       /* 01.002.001: the wrong season, put right by our code */
+            I32(WF_PINNED) = I32(WF_TARGET) = -1; memset(&B->t, 0, sizeof B->t); sched = 7; seconds(wait);
+            season(1, 1, 0); sched = 6; seconds(30);
+            assert(B->pin == type && B->cur == type && B->target == -1 && !I32(WF_DAYOFS) && !g_wr_busy);
+            assert(!strstr(logs, "sets the weather itself") && !strstr(logs, "back from") && !last_note[0]);
+        }
+        I32(OWNTOG_VAL_46) = 0; seconds(30);
+        assert(B->pin == -1 && B->cur == 6 && !BOX->owned && !BOX->change && live_state(gWR, N_LINES(gWR)) == 0);
+    }
+}
 #ifdef WR_LOOK_FIRST
 static void odd_state(void) {
     static const struct { uint32_t rva; int32_t v; } bad[] = { {WR_CUR, 46}, {WR_CUR + 4, -1}, {WF_TARGET, 46}, {WF_PINNED, -2},
@@ -315,7 +334,6 @@ static void odd_state(void) {
 static int code_in(void) { return live_state(gSE, N_LINES(gSE)); }
 static int own_rule(void) { return payload_wrote(WF_ACTIVE); }
 static void seasons(void) {
-    stub(SE_SWITCH, (void *)game_switch);
     game(); seconds(10); assert(code_in() == 1 && !switches && strstr(logs, "season code in the game"));
     load(16, SUMMER, 1, 0, 2); frame();                   /* a wrong season with a day offset: right within the frame */
     assert(is(2, 0) && !I32(WF_DAYOFS) && switches == 1);
@@ -376,6 +394,8 @@ int main(void) {
     requests(0);
     requests(1);
     scripts();
+    after_a_load(0);
+    after_a_load(1);
 #ifdef WR_LOOK_FIRST
     odd_state();
 #endif

@@ -224,6 +224,50 @@ static void weather_rows(void) {
     assert(BOX->req == 1);
     i32(PIN, 24); game(); logs = 0; world_tick(); assert(BOX->refused == 1 && logs && notes == 2 && !strstr(last_note, "Weather: changing"));
 }
+/* A load: no lock and no change any more, the clock and the day of the save. The season switch that follows puts the day back to 0. */
+static void load(int hour, int offset, int type) {
+    i32(PIN, -1); i32(WF_TARGET, -1); memset(region(g_base + WF_TARGET + 4, 12), 0, 12);
+    now_c.hour = hour; now_c.minute = 21; put(g_base + WF_CLOCK, &now_c, sizeof now_c); i32(WF_DAYOFS, offset); sched = type;
+}
+static void season(int type) { i32(WF_DAYOFS, 0); i32(WF_DAYOFS + 4, 0); sched = type; }
+static void loads(void) {
+    for (int v = 1; v < WR_N; v++) for (int wait = 0; wait < 12; wait++) for (int in = 0; in < 2; in++) {
+        fresh(); i32(ROW_WX, v); run(in ? 60 : 10);       /* the row's weather is in, or on its way */
+        int type = wr_type((uint32_t)v), told = notes;
+        for (int k = 0; k < 3; k++) {                     /* one load after the other */
+            uint32_t sets = BOX->sets;
+            load(15, 4, 7); run(wait); season(6); run(6 + LONG);
+            assert(sky() == type && get(PIN) == type && BOX->owned == (uint32_t)type + 1 && BOX->sets == sets + 1 && !g_wr_busy);
+        }
+        assert(notes == told);                            /* no word of a mission */
+        i32(ROW_WX, STORY); run(5 + LONG);
+        assert(sky() == 6 && get(PIN) == -1 && !get(WF_DAYOFS) && !BOX->owned && !hooked);
+    }
+    fresh(); i32(ROW_WX, SUNNY); run(60); load(15, 4, 7); run(5);     /* Story in the middle of it */
+    i32(ROW_WX, STORY); run(1); season(6); run(6 + LONG); assert(sky() == 6 && get(PIN) == -1 && !hooked);
+    fresh(); i32(ROW_WX, SUNNY); run(8); world_reset(); run(1); load(15, 4, 7); run(4); world_reset(); season(6); run(6 + LONG);   /* a new payload, twice */
+    assert(sky() == 21 && BOX->owned == 22 && !g_wr_busy);
+
+    fresh(); i32(ROW_WX, SUNNY); run(60); load(15, 0, 7); run(3 + LONG);   /* a script's wish: its weather, until it takes it back */
+    i32(PIN, -1); i32(WF_DAYOFS, 3); sched = 31; run(60); assert(sky() == 31 && g_wr_busy && get(WF_DAYOFS) == 3);
+    season(6); run(6 + LONG); assert(sky() == 21 && !g_wr_busy);
+    i32(PIN, -1); put(g_base + WF_DAYOFS + 4, &(float){ -0.25f }, 4); sched = 31; run(60); assert(sky() == 31 && g_wr_busy);   /* moved by hours only */
+    season(6); run(6 + LONG); assert(sky() == 21);
+
+    i32(ROW_WX, SUNNY); load(15, 0, 7); run(1);           /* after a load a mission locks the row's own type: its lock, not ours */
+    i32(PIN, 21); i32(WR_CUR, 21); i32(WR_CUR + 4, 21); run(30);
+    assert(g_wr_busy && wr_owned() == -1 && !BOX->owned);
+    i32(ROW_WX, STORY); run(30); assert(get(PIN) == 21 && sky() == 21 && !hooked);
+
+    fresh(); i32(ROW_WX, SUNNY); run(60); i32(WF_TARGET, 24); i32(ROW_WX, STORY); run(9);   /* Story while a mission fades to its own, which it then locks */
+    i32(WF_TARGET, -1); i32(PIN, 24); i32(WR_CUR, 24); i32(WR_CUR + 4, 24); run(30); assert(get(PIN) == 24 && sky() == 24 && !hooked);
+    fresh(); i32(ROW_WX, RAIN); run(60); i32(ROW_WX, OVERCAST); run(8); assert(BOX->change == 32 && BOX->owned == 37);
+    i32(PIN, 24); world_tick(); game(); assert(get(PIN) == 24 && get(WF_TARGET) == -1);     /* a mission's lock in the middle of a change: seen before the game's next picture */
+
+    fresh(); i32(ROW_WX, SUNNY); run(60);                 /* a night's sleep, a new day, midnight in the middle of a change */
+    now_c.hour = 7; now_c.day++; sched = 6; run(100); assert(sky() == 21 && BOX->sets == 1 && !g_wr_busy);
+    now_c.hour = 23; now_c.minute = 59; i32(ROW_WX, FOG); run(1); now_c.day++; run(5 + LONG); assert(sky() == 24 && BOX->sets == 2);
+}
 static void names(void) {                       /* the same order as the names on the row, see test_weather_names.c */
     char all[300] = "";
     for (int i = 1; i < WR_N; i++) strcat(strcat(all, WR_NAME[i]), "|");
@@ -298,6 +342,7 @@ static void clock_rows(void) {
 int main(void) {
     names();
     weather_rows();
+    loads();
     storms();
     clock_rows();
     puts("World row checks passed");
