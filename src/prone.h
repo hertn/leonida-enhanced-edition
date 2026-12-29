@@ -3,8 +3,8 @@
 #define LEONIDA_PRONE_H
 
 #define PR_BOX 0xE81D340u
-struct pr_box { uint32_t done, first, from, until, calls, downs, ups, button, held, moved, when, again, last; };   /* asm/prone.asm */
-_Static_assert(sizeof(struct pr_box) == 0x34 && offsetof(struct pr_box, calls) == 0x10, "layout of asm/prone.asm");
+struct pr_box { uint32_t done, first, from, until, calls, downs, ups, button, held, moved, when, again, last, kept, whole; };   /* asm/prone.asm */
+_Static_assert(sizeof(struct pr_box) == 0x3C && offsetof(struct pr_box, calls) == 0x10, "layout of asm/prone.asm");
 #define PR_AIM 0xE81D300u
 struct pr_aim { uint32_t let, asked, empty, why, own, who; };                      /* asm/prone_aim.asm */
 _Static_assert(sizeof(struct pr_aim) == 0x18, "layout of asm/prone_aim.asm");
@@ -26,7 +26,7 @@ static void pr_tick(void) {
     static const char *button = "";
     if (b.button && strcmp(button, pr_button(b.button))) { button = pr_button(b.button); lg("Prone: crouch is on %s (held %08x)", button, b.button); }
     check_ran("Prone", b.calls);
-    check_value("Prone", CHECK_OK, "double tap: %u times to lie down, %u times to get up; aiming lying: %u frames, poses %u the game's, %u ours, %u none (%08x); last lifted for: %s (%08x)",
-                b.downs, b.ups, a.let, a.own, a.asked, a.empty, a.who, pr_why(a.why), a.why);
+    check_value("Prone", CHECK_OK, "double tap: %u times to lie down, %u times to get up (%u in one movement); aiming lying: %u frames, poses %u the game's, %u ours, %u none (%08x); last lifted for: %s (%08x)",
+                b.downs, b.ups, b.whole, a.let, a.own, a.asked, a.empty, a.who, pr_why(a.why), a.why);
 }
 #endif
