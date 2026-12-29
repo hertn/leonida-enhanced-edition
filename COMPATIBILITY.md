@@ -1,6 +1,6 @@
 # Leonida and other mods
 
-For authors of GTA VI mods on the PS5: what Leonida 3.3.0 uses in the game, so that your mod can run beside it.
+For authors of GTA VI mods on the PS5: what Leonida 3.4.0-races1 uses in the game, so that your mod can run beside it.
 Looking for one address? Search this page for it, the full lists are at the end.
 
 Need a place that is in use here? Open an issue, Leonida can often move.
@@ -110,7 +110,7 @@ An option changes its places only while it is on. Some go in and out while you p
 <!-- end -->
 
 - Field of view: the hooks are there with both rows at 0 too. `FOV=0` in `settings.txt` leaves them out.
-- Rain Fix (on by default), No Workout, Water Sun Fix and VRR Low FPS change data only, see [below](#data-of-the-game).
+- Rain Fix (on by default), No Workout, No Rubber Banding, Race Difficulty, Water Sun Fix and VRR Low FPS change data only, see [below](#data-of-the-game).
 - Water Sun Fix changes four of the game's water shaders in the memory of the graphics chip. It finds them by their bytes.
 - Close Game Fix is off by default on 01.003.001.
 
@@ -183,6 +183,7 @@ These are written while the option is on. Reading them is always fine.
 | Body presets and sets of clothes | Jason's Look, Lucia's Look | `0xE599868`, `0xE47C230` | `0xE67D168`, `0xE55FB70` | build and height |
 | Movement files | Jason's Look, Lucia's Look | `0xC343E20` | `0xC3DEDC0` | walk and idle |
 | What scripts save (training timers in it) | No Workout | `0xC2A5C30` | `0xC3420D0` | strength and cardio of both, looked at every 5 s |
+| Cars that drive a route (how many, the table behind it) | No Rubber Banding, Race Difficulty | `0xC91FE24` | `0xCA04844` | the block for speed and grip of a race's opponents, ten times a second in a race |
 | Shops and prices | Uncensored | `0xDC0B800`, `0xDC0C460` | `0xDCEF3D0`, `0xDCF0030` | two items more, one price moved |
 | Item list | Uncensored | `0xDC09F40` | `0xDCEDB10` | the pictures of three items |
 | Radio stations | Custom Radio | `0xDC08A10` | `0xDCEC6C0` | one hidden station becomes Custom |
@@ -293,6 +294,8 @@ Files there: `clothes.txt`, `colorfilter.txt`, `dismemberment.txt`, `fov.txt`, `
 65  0xE80F304  vip_jason_beard
 66  0xE80F308  vip_lucia_hair
 67  0xE80F30C  vip_vrr_low_fps
+68  0xE80F310  vip_no_rubber_banding
+69  0xE80F314  vip_race_difficulty
 ```
 <!-- end -->
 
