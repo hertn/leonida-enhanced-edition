@@ -425,6 +425,15 @@ static const struct pline gRL[] = {
   {0x6bc99b1, 6, "8b997c010000", "e94a1ec50790"},
   {0x6bc8dc7, 8, "418b8c2488010000", "e9742ac507909090"},
 };
+/* Lock Criminal Profile (asm/profile_hold.asm, profile_hold.h) */
+#define PH_SITE   0x5D3336Bu    /* where the game adds an action's points to the criminal profile: the points are in xmm1, the profile at rbx, the action at rbp - 0x100 */
+#define PH_WHO    0x1899B30u   /* the profile of the character a ped plays, 0 = none */
+#define PH_COUNTS 0xDC09168u  /* pointer to the object with the counters of the trophies, 0x60 before their list */
+#define PH_COUNT  0x2F3D30u    /* one more for a counter */
+static const struct pline gPH[] = {
+  {0xe81b900, 157, "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "ff05da0000008b8500ffffff3de769593b74773dec9ab5fb7470c5f97ec901c9746ec5fa110dbe000000ff05b40000003df5c53f94744dc5fa2cc185c07445488b3dbac63dffe8e5e107f34885c074348b40043b4304752c488b3d09d83eff4883c760be8cf97de331d2b90200000049b80100000001000000e8b283adf1ff056c000000c5f057c9eb06ff055c000000c5f2588344010000e9d67951f7"},
+  {0x5d3336b, 8, "c5f2588344010000", "e99085ae08909090"},
+};
 /* First Person Sights (asm/sights.asm, sights.h) */
 #define SI_SITE    0xC4FBD4u    /* how he aims, worked out once a frame: the weapon's own way is known, the R3 prompt not looked at yet */
 #define SI_PROMPTS 0xD7432D0u   /* pointer to the button prompts; +0xE94 how many are done in this frame, +0xE98 the list */

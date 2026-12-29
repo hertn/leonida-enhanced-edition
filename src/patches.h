@@ -42,6 +42,7 @@ SHAPE(gGY, 6);    /* the constants, the code, the site */
 SHAPE(gSS, 2);    /* the cave, the site */
 SHAPE(gPRN, 9);   /* the cave and its site, the aim cave and its six */
 SHAPE(gRL, 3);    /* the cave, the two sites */
+SHAPE(gPH, 2);    /* the cave, the site */
 SHAPE(gLH, 3);    /* the cave, the two sites */
 SHAPE(gMK, 1);
 SHAPE(gSI, 2);    /* the cave, the site */
@@ -89,6 +90,7 @@ static const struct pgroup GROUPS[] = {
   {"PSSR auto exposure", 0, LINES(gPAE)},
   {"No Dark Edges", 0, LINES(gD)},
   {"No criminal profile", 0, LINES(gNCP)},
+  {"Lock criminal profile", 0, LINES(gPH)},
   {"No relationship loss", 0, LINES(gRL)},
   {"No workout", 0, PAYLOAD_DATA(HAS_WORLD)},
   {"No rubber banding", 0, PAYLOAD_DATA(HAS_WORLD)},

@@ -57,6 +57,8 @@ own    | 0xE81B3C0 | 0xE81B3D0   | No Yellow Tint         |          | state
 own    | 0xE81B400 | 0xE81B700   | World rows             |          | copies of cloud records with a closed sky (storm_sky.h)
 own    | 0xE81B800 | 0xE81B880   | No relationship loss   |          | asm/relationship.asm
 own    | 0xE81B880 | 0xE81B890   | No relationship loss   |          | state (relationship.h struct rl_box)
+own    | 0xE81B900 | 0xE81B9E0   | Lock criminal profile  |          | asm/profile_hold.asm
+own    | 0xE81B9E0 | 0xE81BA00   | Lock criminal profile  |          | state (profile_hold.h struct ph_box)
 own    | 0xE81BA00 | 0xE81BC00   | First person sights    |          | asm/sights.asm
 own    | 0xE81BC00 | 0xE81BC30   | First person sights    |          | state (sights.h struct si_box)
 own    | 0xE81C000 | 0xE81C100   | ATM cash steps         |          | object hook asm/cash_alloc.asm (site 0xDD9A4D, 01.002.001: 0xF9A6E1)

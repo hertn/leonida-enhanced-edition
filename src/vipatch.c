@@ -1178,6 +1178,7 @@ static int ytr_set(int v) { return live_set("No Yellow Tint", v); }
 #include "prone.h"
 #include "sights.h"
 #include "relationship.h"
+#include "profile_hold.h"
 #include "map_markers.h"
 #if HAS_WORLD
 #include "workout.h"
@@ -1252,6 +1253,7 @@ static const struct orow OROWS[] = {
     { OWNTOG_TITLE_32, OWNTOG_VAL_32, "vip_rain_fix", "Rain fix", { "Rain fix" }, NULL, rfr_get, rfr_set },
     { OWNTOG_TITLE_49, OWNTOG_VAL_49, "vip_water_sun", "Water sun fix", { "Water sun fix" }, NULL, wsr_get, wsr_set },
     { OWNTOG_TITLE_33, OWNTOG_VAL_33, "vip_no_criminal_profile", "No criminal profile", { "No criminal profile" }, NULL, NULL, NULL },
+    { OWNTOG_TITLE_69, OWNTOG_VAL_69, "vip_lock_criminal_profile", "Lock criminal profile", { "Lock criminal profile" }, NULL, phr_get, phr_set },
     { OWNTOG_TITLE_60, OWNTOG_VAL_60, "vip_no_relationship_loss", "No relationship loss", { "No relationship loss" }, NULL, rlr_get, rlr_set },
     { OWNTOG_TITLE_59, OWNTOG_VAL_59, "vip_no_workout", "No workout", { "No workout" }, NULL, gmr_get, gmr_set },
     { OWNTOG_TITLE_68, OWNTOG_VAL_68, "vip_no_rubber_banding", "No rubber banding", { "No rubber banding" }, NULL, rbr_get, rbr_set },
@@ -1570,7 +1572,7 @@ static void own_tick(void) {
             bad++; continue;
         }
         if (g->l == gFC && st == S_ORIG && !fc_place_ok()) { lg("%s: SKIPPED (its place in memory is not free)", g->name); bad++; continue; }
-        if (st != S_ORIG || (g->l == gSS ? ss_apply() : g->l == gNC || g->l == gFC || g->l == gCAK || g->l == gPRN || g->l == gYT || g->l == gRL || g->l == gSI ? live_write(g->l, g->n, 1) :
+        if (st != S_ORIG || (g->l == gSS ? ss_apply() : g->l == gNC || g->l == gFC || g->l == gCAK || g->l == gPRN || g->l == gYT || g->l == gRL || g->l == gPH || g->l == gSI ? live_write(g->l, g->n, 1) :
                              g->l == gMR ? mm_set(2) : apply_group(g_base, g))) {
             lg("%s: SKIPPED (own memory block %s, state %d)", g->name, g_own ? "there" : "not made", st);
             if (g->l == g_names && g_own) {
@@ -1661,6 +1663,7 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
         if (IS_HERE(gPRN)) pr_tick();
         if (IS_HERE(gSI)) si_tick();
         if (IS_HERE(gRL)) rl_tick();
+        if (IS_HERE(gPH)) ph_tick();
         gym_tick();
         if (!g_ca.drive) face_tick();       /* not while the cash screen's picker has the pad */
         if (g_own_gone) break;              /* it closed during the look at the faces' numbers */

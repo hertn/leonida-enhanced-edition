@@ -102,6 +102,7 @@ An option changes its places only while it is on. Some go in and out while you p
 | Dismemberment |  | `0x4FD01E0`, `0x4FD06F5` | `0x50F36DA`, `0x50F3BB8` |
 | Explosion Dismemberment |  | `0x5C84D90` | `0x5D7A657` |
 | No Criminal Profile |  | `0x5D3353C`, `0x64CAA63`, `0x6BC8B1A`, `0x6BCCB8A` | `0x5E29B10`, `0x65B5823`, `0x6CADD7A`, `0x6CB1ABA` |
+| Lock Criminal Profile |  | `0x5D3336B` | `0x5E29975` |
 | No Relationship Loss |  | `0x6BC8DC7`, `0x6BC99B1` | `0x6CAE027`, `0x6CAEC11` |
 | Uncensored |  | `0x26BBCF5`, `0x55BF873`, `0x6C4F8E6`, `0x6C5BF67`, `0x6C5C858`, `0x6C71905`, `0x6C71C05`, `0x83F26A4` | `0x28B0355`, `0x56C8943`, `0x6D34646`, `0x6D40C77`, `0x6D41A50`, `0x6D562D5`, `0x6D565D5`, `0x847B8A4` |
 | Cash Steps |  | `0xDD9A4D`, `0xA346878` (pointer) | `0xF9A6E1`, `0xA3EA780` (pointer) |
@@ -295,6 +296,7 @@ Files there: `clothes.txt`, `colorfilter.txt`, `dismemberment.txt`, `fov.txt`, `
 66  0xE80F308  vip_lucia_hair
 67  0xE80F30C  vip_vrr_low_fps
 68  0xE80F310  vip_no_rubber_banding
+69  0xE80F314  vip_lock_criminal_profile
 ```
 <!-- end -->
 
@@ -485,6 +487,7 @@ address     n  the game                                    Leonida              
 0x5B2400E   5  e81dceffff                                  e85da1cf08                                  Looks, hair and beard of Jason and Lucia
 0x5B2F359   6  0f84ac000000                                e9b74cce0890                                No Clothing
 0x5C84D90   1  73                                          eb                                          Explosion Dismemberment
+0x5D3336B   8  c5f2588344010000                            e99085ae08909090                            Lock Criminal Profile
 0x5D3353C   8  c5fa118b44010000                            e95f761903909090                            No Criminal Profile
 0x5F3CCCE   4  10270000                                    ffffff7f                                    Gore Dead Bodies
 0x61F4A15   4  b6f2e007                                    1e0aa003                                    PS5 Pro Preset 2 (TAA)
@@ -675,6 +678,7 @@ address     n  the game                                    Leonida              
 0x5C2C1AE   5  e81dceffff                                  e8bd1fbf08                                  Looks, hair and beard of Jason and Lucia
 0x5C38F59   6  0f84ac000000                                e9b7b0bd0890                                No Clothing
 0x5D7A657   1  73                                          eb                                          Explosion Dismemberment
+0x5E29975   9  c4c172588644010000                          e9861f9f0890909090                          Lock Criminal Profile
 0x5E29B10   9  c4c17a118e44010000                          e98b10140390909090                          No Criminal Profile
 0x603702E   4  10270000                                    ffffff7f                                    Gore Dead Bodies
 0x62E5EF5   4  5617e007                                    de0c9b03                                    PS5 Pro Preset 2 (TAA)

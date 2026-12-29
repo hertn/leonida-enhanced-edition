@@ -37,6 +37,7 @@ OPTIONS = (
     ("Own pictures (tabs, Custom Radio, Uncensored)", "gBP"),
     ("Looks, hair and beard of Jason and Lucia", "gLH"), ("No Clothing", "gNC"), ("Freecam", "gFC"), ("Prone", "gPRN"),
     ("Gore Dead Bodies", "gGD"), ("Dismemberment", "gDM"), ("Explosion Dismemberment", "gEXD"), ("No Criminal Profile", "gNCP"),
+    ("Lock Criminal Profile", "gPH"),
     ("No Relationship Loss", "gRL"), ("Uncensored", "gUC gSTK gBG"), ("Cash Steps", "gCA gCAL"), ("Cash Keypad", "gCAK"),
     ("More Map Markers", "gMK"),
 )
