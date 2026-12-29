@@ -32,8 +32,6 @@ static void race_new_game(void) {}
 static void race_tick(void) {}
 static int rbr_get(void) { return -1; }
 static int rbr_set(int v) { (void)v; return -1; }
-static int rdr_get(void) { return -1; }
-static int rdr_set(int v) { (void)v; return -1; }
 static const char *const OR_JASON[] = { "off" }, *const OR_LUCIA[] = { "off" }, *const OR_JASON_PART[] = { "off" }, *const OR_LUCIA_PART[] = { "off" };
 static void face_new_game(void) {}
 static void face_tick(void) {}

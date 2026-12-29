@@ -101,7 +101,7 @@ DROPPED = {0x4EFABB6A, 0xDB978DFC, 0x3D69EFD6, 0x10F5829C, 0x0FDCBE8C, 0x57A7FFE
 MARKERS = 60                      # More Map Markers: the same number as in the versions' gMK (check_asm.py), 60 at most: the room in the game's list
 NEXT = " Applies from the next game start."
 # The new rows: (slot, key, title, description, section, row priority, max or 0 for on/off). The slot numbers the
-# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 70 to 127. The section says which tab. Order inside a section: priority, high first.
+# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 69 to 127. The section says which tab. Order inside a section: priority, high first.
 ROWS = [
     (23, "vip_frame_rate", "Frame Rate",
      "0 = 30 FPS (the game), 1 = 60 FPS, 2 = 40 FPS (needs 120 Hz). Without a PS5 Pro, 40 FPS only holds at 1080p." + NEXT, "performance", 0x3E9, 2),
@@ -188,9 +188,6 @@ ROWS = [
     (68, "vip_no_rubber_banding", "No Rubber Banding",
      "In a race, opponents behind you get no help to catch up, and those ahead of you no longer slow down to wait. They drive as fast as their "
      "cars can go. In some races of the story too. Works during a race.", "rules", 0x3DF, 0),
-    (69, "vip_race_difficulty", "Race Difficulty",
-     "How fast your opponents in a race are. 1 = Easy, 2 = Default, 3 = Hard, 4 = Very Hard. 2 is the game's own speed. Works with No Rubber "
-     "Banding on or off, and during a race.", "rules", 0x3DE, 4),
     (48, "vip_jason_look", "Jason's Look",
      "0 = Off, 1 = Cal, 2 = Brian, 3 = Kent Paul, 4 = Raul, 5 = Donnie, 6 = Dre'Quan, 7 = Boobie, 8 = Skunk Ape, 9 = Kirk. "
      "Gives Jason that face, hair, beard, skin, build, height and walk. Kent Paul, Kirk: Jason's walk. Seen after a load. Not in your save.", "looks", 0x3E1, 9),
@@ -247,9 +244,6 @@ LISTS = {
                                  "Rain", "Heavy rain", "Rain and thunder", "Thunderstorm", "Hurricane")),
 }
 
-# Rows for numbers that do not begin at 0
-LOWEST = {"vip_race_difficulty": 1}
-
 # Texts that are not true for every version: version -> {key of the row: description}. 01.002.001 does not put a wrong
 # season right by itself, so Weather Fix does it there.
 TEXTS = {
@@ -269,7 +263,7 @@ NEEDS = {
     "vip_frame_rate": "g0 g40", "vip_120hz": "gHZ", "vip_vrr_low_fps": "gHZ", "vip_resolution": "g1 g720", "vip_pro_preset": "gPS gPT",
     "vip_pssr_exposure": "gPAE",
     "vip_weather": "HAS_WORLD gWR", "vip_time_of_day": "HAS_WORLD gWR", "vip_weather_fix": "HAS_WORLD",
-    "vip_rain_fix": "HAS_WORLD", "vip_no_workout": "HAS_WORLD", "vip_no_rubber_banding": "HAS_WORLD", "vip_race_difficulty": "HAS_WORLD", "vip_jason_look": "HAS_WORLD", "vip_lucia_look": "HAS_WORLD", "vip_jason_hair": "HAS_WORLD", "vip_jason_beard": "HAS_WORLD", "vip_lucia_hair": "HAS_WORLD", "vip_water_sun": "HAS_WORLD",
+    "vip_rain_fix": "HAS_WORLD", "vip_no_workout": "HAS_WORLD", "vip_no_rubber_banding": "HAS_WORLD", "vip_jason_look": "HAS_WORLD", "vip_lucia_look": "HAS_WORLD", "vip_jason_hair": "HAS_WORLD", "vip_jason_beard": "HAS_WORLD", "vip_lucia_hair": "HAS_WORLD", "vip_water_sun": "HAS_WORLD",
     "vip_no_criminal_profile": "gNCP", "vip_no_relationship_loss": "gRL", "vip_more_map_markers": "gMK", "vip_atm_steps": "HAS_CASH gCA", "vip_cash_keypad": "HAS_CASH gCAK",
     "vip_no_clothing": "HAS_CLOTHES gNC", "vip_au_items": "gUC", "vip_gore_bodies": "gGD", "vip_dismemberment": "gDM", "vip_explosion_gore": "gEXD",
     "vip_smooth_steering": "gSS",
@@ -340,9 +334,9 @@ def label_area(labels, vtable):
     return area, {LABELS + 16 + 16 * i for i in range(n)} | set(range(objs, strings, 8))
 
 
-def title_record(sec, title, desc, order, maxv, options=0, minv=0):
+def title_record(sec, title, desc, order, maxv, options=0):
     label, _, prio, page = SECTIONS[sec]
-    w = [page, page, label, prio, title, desc, 1 if maxv else 0, 0, 0, order, minv, maxv, 1 if maxv else 0] + [0] * 7
+    w = [page, page, label, prio, title, desc, 1 if maxv else 0, 0, 0, order, 0, maxv, 1 if maxv else 0] + [0] * 7
     if options:                                    # kind 2: the list's option texts; its range is in the words for whole numbers too
         w[6], w[7], w[14] = 2, options, maxv
     return bytearray(struct.pack("<20I", *w))
@@ -490,7 +484,7 @@ def extend(data, pointers, old_list, left_out, texts):
             if h in hashes or any(h == x for x, _ in new):
                 raise ValueError(f"label hash {h:#x} of {key} option {i} is taken")
             new.append((h, text_ok(name)))
-        records.append((rec_at, title_record(sec, th, dh, order, maxv, options, LOWEST.get(key, 0))))
+        records.append((rec_at, title_record(sec, th, dh, order, maxv, options)))
         objects.append((key, value, rec_at, maxv))
     if len({r[0] for r in ROWS}) != len(ROWS) or min(r[0] for r in ROWS) <= 22 or max(r[0] for r in ROWS) >= SLOTS:
         raise ValueError("row slots must be unique, above the inert slots 21 and 22, and below SLOTS")
