@@ -1,6 +1,6 @@
 # Leonida and other mods
 
-For authors of GTA VI mods on the PS5: what Leonida 3.4.0-criminal1 uses in the game, so that your mod can run beside it.
+For authors of GTA VI mods on the PS5: what Leonida 3.4.0-criminal2 uses in the game, so that your mod can run beside it.
 Looking for one address? Search this page for it, the full lists are at the end.
 
 Need a place that is in use here? Open an issue, Leonida can often move.

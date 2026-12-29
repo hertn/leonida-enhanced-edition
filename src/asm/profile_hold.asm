@@ -4,15 +4,19 @@
 ; points the step stays, the scripts hear of an action without points, and the stages below the lowest step do not begin.
 ; Two actions go through, PROFILE_UP and PROFILE_DOWN: one step of the scripts reports only them, again and again, until the profile is where
 ; the story wants it. What sets the score directly, for the story or from a save, does not come here.
-; xmm1 = the points, [rbp - 0x100] = the action; rax, xmm0 and the flags are free here, no other register changes.
+; At its end the game counts the player's actions of one whole point and more for a trophy (500). Without points it would not, so what is held
+; back is counted here, under the game's own conditions and with its own two functions.
+; xmm1 = the points, [rbp - 0x100] = the action, rbx = the profile. The game's next step is a call: rax, rcx, rdx, rsi, rdi, r8 to r11 and all xmm
+; registers but xmm1 and the sum in xmm0 are free here. The stack is aligned, as at the function's own calls.
 ; Site PH_SITE `vaddss xmm0, xmm1, [rbx + 0x144]`, 8 B -> jmp here, which does its work and goes on behind it. 01.002.001 has a file of its own.
 BITS 64
 %define CAVE   0xE81B900
-%define S      0xE81B980          ; struct ph_box, profile_hold.h; zero when the own block is made
+%define S      0xE81B9E0          ; struct ph_box, profile_hold.h; zero when the own block is made
 %define EVENTS S + 0              ; u32 how often the game added points
 %define HELD   S + 4              ; u32 how often they became 0
 %define LAST   S + 8              ; f32 the last ones of them
 %define PASSED S + 12             ; u32 let through for the story
+%define TROPHY S + 16             ; u32 held back, but counted for the trophy
 ORG CAVE
 %define R(x) rel $$ + ((x) - CAVE)
 
@@ -22,12 +26,32 @@ ORG CAVE
         je      .pass
         cmp     eax, 0xFBB59AEC         ; PROFILE_DOWN
         je      .pass
-        vmovd   eax, xmm1
-        add     eax, eax                ; 0 and -0: nothing to hold
+        vmovd   ecx, xmm1
+        add     ecx, ecx                ; 0 and -0: nothing to hold
         jz      .add
         vmovss  [R(LAST)], xmm1
         inc     dword [R(HELD)]
-        vxorps  xmm1, xmm1, xmm1
+        cmp     eax, 0x943FC5F5         ; the one action the game never counts
+        je      .hold
+        vcvttss2si eax, xmm1
+        test    eax, eax                ; less than a whole point does not count
+        jz      .hold
+        mov     rdi, [R(PLAYER_PED)]
+        call    $$ + (PH_WHO - CAVE)     ; the profile of the one who is played, or 0
+        test    rax, rax
+        jz      .hold
+        mov     eax, [rax + 4]
+        cmp     eax, [rbx + 4]
+        jne     .hold
+        mov     rdi, [R(PH_COUNTS)]
+        add     rdi, 0x60
+        mov     esi, 0xE37DF98C         ; the counter
+        xor     edx, edx
+        mov     ecx, 2
+        mov     r8, 0x100000001         ; one more
+        call    $$ + (PH_COUNT - CAVE)
+        inc     dword [R(TROPHY)]
+.hold:  vxorps  xmm1, xmm1, xmm1
         jmp     .add
 .pass:  inc     dword [R(PASSED)]
 .add:   vaddss  xmm0, xmm1, [rbx + 0x144]
