@@ -54,7 +54,7 @@ static int group_state(uint64_t base, const struct pgroup *g) {
 #include "cave_guard.h"
 static int in_own(const struct pgroup *g) { for (int i = 0; i < g->n; i++) if (g->l[i].rva >= OWN_RVA) return 1; return 0; }
 static struct { const char *name; int cfg; } TOG[16];
-static struct { const char *cfg[2]; int (*get)(void); } OROWS[128];
+static struct { const char *cfg[3]; int (*get)(void); } OROWS[128];
 static int NTOG, NOR;
 static int live_row(void) { return 0; }
 #include "next_start.h"
@@ -70,7 +70,7 @@ static void rows_read(void) {
             char l[2048]; snprintf(l, sizeof l, "%s", b); while (!strstr(l, " },\n") && fgets(b, sizeof b, f)) strncat(l, b, sizeof l - strlen(l) - 1);
             char *o = strstr(strchr(l, '{') + 1, "{ "), *c = strchr(o, '}'); assert(o && c); int k = 0; OROWS[NOR].get = strstr(c, "NULL, NULL },") ? NULL : live_row;
             *c = 0;
-            for (char *t = strtok(o + 2, ","); t; t = strtok(NULL, ",")) { char *q = strchr(t, '"'); if (strstr(t, "_FACES(") || strstr(t, "_HAIRS") || strstr(t, "_BEARDS")) continue; assert(k < 2); if (!q) { assert(strstr(t, "SWITCHED")); OROWS[NOR].cfg[k++] = "On / off messages"; continue; } char *z = strchr(q + 1, '"'); *z = 0; OROWS[NOR].cfg[k++] = strdup(q + 1); }
+            for (char *t = strtok(o + 2, ","); t; t = strtok(NULL, ",")) { char *q = strchr(t, '"'); if (strstr(t, "_FACES(") || strstr(t, "_HAIRS") || strstr(t, "_BEARDS")) continue; assert(k < 3); if (!q) { assert(strstr(t, "SWITCHED")); OROWS[NOR].cfg[k++] = "On / off messages"; continue; } char *z = strchr(q + 1, '"'); *z = 0; OROWS[NOR].cfg[k++] = strdup(q + 1); }
             NOR++;
         }
     }
