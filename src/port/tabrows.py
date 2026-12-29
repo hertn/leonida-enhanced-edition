@@ -187,7 +187,7 @@ ROWS = [
      "not come back.", "rules", 0x3E0, 0),
     (68, "vip_no_rubber_banding", "No Rubber Banding",
      "In a race, opponents behind you get no help to catch up, and those ahead of you no longer slow down to wait. They drive as fast as their "
-     "cars can go. In most races of the story too. Works during a race.", "rules", 0x3DF, 0),
+     "cars can go. In some races of the story too. Works during a race.", "rules", 0x3DF, 0),
     (69, "vip_race_difficulty", "Race Difficulty",
      "How fast your opponents in a race are. 1 = Easy, 2 = Default, 3 = Hard, 4 = Very Hard. 2 is the game's own speed. Works with No Rubber "
      "Banding on or off, and during a race.", "rules", 0x3DE, 4),
