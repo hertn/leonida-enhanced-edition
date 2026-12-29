@@ -418,6 +418,12 @@ static const struct pline gRL[] = {
   {0x6caec11, 6, "8b997c010000", "e9eacbb60790"},
   {0x6cae027, 8, "418b8c2488010000", "e914d8b607909090"},
 };
+/* Lock Criminal Profile (asm/profile_hold.asm, profile_hold.h) */
+#define PH_SITE  0x5E29975u    /* where the game adds an action's points to the criminal profile: the points are in xmm1, the profile at r14, the action in ebx */
+static const struct pline gPH[] = {
+  {0xe81b900, 70, "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "ff057a00000081fbe769593b742481fbec9ab5fb741cc5f97ec801c0741ac5fa110d62000000ff0558000000c5f057c9eb06ff0554000000c4c172588644010000e938e060f7"},
+  {0x5e29975, 9, "c4c172588644010000", "e9861f9f0890909090"},
+};
 /* First Person Sights (asm/sights.asm, sights.h) */
 #define SI_SITE    0x1086726u    /* how he aims, worked out once a frame: the weapon's own way is known, the R3 prompt not looked at yet */
 #define SI_PROMPTS 0xD827490u   /* pointer to the button prompts; +0xE94 how many are done in this frame, +0xE98 the list */

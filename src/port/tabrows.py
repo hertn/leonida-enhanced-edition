@@ -101,7 +101,7 @@ DROPPED = {0x4EFABB6A, 0xDB978DFC, 0x3D69EFD6, 0x10F5829C, 0x0FDCBE8C, 0x57A7FFE
 MARKERS = 60                      # More Map Markers: the same number as in the versions' gMK (check_asm.py), 60 at most: the room in the game's list
 NEXT = " Applies from the next game start."
 # The new rows: (slot, key, title, description, section, row priority, max or 0 for on/off). The slot numbers the
-# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 68 to 127. The section says which tab. Order inside a section: priority, high first.
+# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 68, 70 to 127. The section says which tab. Order inside a section: priority, high first.
 ROWS = [
     (23, "vip_frame_rate", "Frame Rate",
      "0 = 30 FPS (the game), 1 = 60 FPS, 2 = 40 FPS (needs 120 Hz). Without a PS5 Pro, 40 FPS only holds at 1080p." + NEXT, "performance", 0x3E9, 2),
@@ -152,6 +152,9 @@ ROWS = [
     (33, "vip_no_criminal_profile", "No Criminal Profile",
      "Crimes no longer push your criminal profile below zero. A bad reputation is set back to zero when your save loads, and "
      "the next save keeps that for good. A good one can still drop to zero." + NEXT, "rules", 0x3E6, 0),
+    (69, "vip_lock_criminal_profile", "Lock Criminal Profile",
+     "Your criminal profile stays where it is, for Jason and for Lucia: crimes no longer lower it, good deeds and time no longer raise it. "
+     "The story can still set it, and a save you load brings its own.", "rules", 0x3E5, 0),
     (34, "vip_atm_steps", "Cash Steps",
      "Amounts move in fixed steps with D-pad Left / Right, L1 / R1 and L2 / R2: $1, $100 and $1,000 at an ATM, $100, "
      "$1,000 and $10,000 in BuckMe.",
@@ -261,7 +264,7 @@ NEEDS = {
     "vip_pssr_exposure": "gPAE",
     "vip_weather": "HAS_WORLD gWR", "vip_time_of_day": "HAS_WORLD gWR", "vip_weather_fix": "HAS_WORLD",
     "vip_rain_fix": "HAS_WORLD", "vip_no_workout": "HAS_WORLD", "vip_jason_look": "HAS_WORLD", "vip_lucia_look": "HAS_WORLD", "vip_jason_hair": "HAS_WORLD", "vip_jason_beard": "HAS_WORLD", "vip_lucia_hair": "HAS_WORLD", "vip_water_sun": "HAS_WORLD",
-    "vip_no_criminal_profile": "gNCP", "vip_no_relationship_loss": "gRL", "vip_more_map_markers": "gMK", "vip_atm_steps": "HAS_CASH gCA", "vip_cash_keypad": "HAS_CASH gCAK",
+    "vip_no_criminal_profile": "gNCP", "vip_lock_criminal_profile": "gPH", "vip_no_relationship_loss": "gRL", "vip_more_map_markers": "gMK", "vip_atm_steps": "HAS_CASH gCA", "vip_cash_keypad": "HAS_CASH gCAK",
     "vip_no_clothing": "HAS_CLOTHES gNC", "vip_au_items": "gUC", "vip_gore_bodies": "gGD", "vip_dismemberment": "gDM", "vip_explosion_gore": "gEXD",
     "vip_smooth_steering": "gSS",
     "vip_custom_radio": "HAS_RADIO gCRG", "vip_radio_vol": "HAS_RADIO gCRG", "vip_menu_music": "gMM gMR",
