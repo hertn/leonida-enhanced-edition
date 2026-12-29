@@ -11,8 +11,8 @@
 #define BAG_KEY     "Clothes at motorcycle bags"
 #define BAG_PROGRAM 0x17CA1D94u        /* gamemodes */
 #define BAG_EVERY   2                  /* seconds of play between two looks */
-#define BAG_AGAIN   10                 /* put back by somebody else within this many seconds ... */
-#define BAG_FIGHTS  3                  /* ... so often in a row: left alone, every write stops the game for a moment */
+#define BAG_AGAIN   4                  /* put back by somebody else within this many seconds ... */
+#define BAG_FIGHTS  3                  /* ... so often in a row: left alone, every write stops the game for a moment. A save loaded again and again takes longer */
 #define BAG_BEFORE  21                 /* bytes of BAG_CODE before the place */
 static const uint8_t BAG_CODE[55] = {  /* the same in both versions, once in the script */
     0xE8, 0x0B, 0xD0, 0x03, 0x8B, 0x1D, 0x7A, 0x08, 0x75, 0x45, 0xD5, 0xF1, 0x43, 0xB6, 0x59, 0xC6, 0xAA, 0x94, 0xA0, 0x87, 0x51,
@@ -66,7 +66,7 @@ static int bag_look(uint64_t *at) {
     return s;
 }
 /* The bytes the row wants. Looked at first with the game running: most of the time there is nothing to do. Ours go back only over ours, and with the
-   row off only when this Leonida put them in or found them with the row on: else they are another mod's. */
+   row off only when this Leonida put them in or found them with the row on: else they are another mod's or a Leonida's before this one. */
 static int bag_put(int on) {
     const uint8_t *want = on ? BAG_OURS : BAG_CODE + BAG_BEFORE;
     uint8_t is[2] = { 0, 0 };
@@ -77,6 +77,7 @@ static int bag_put(int on) {
     s = bag_look(&at);                                       /* once more: between the two looks it may have been loaded anew */
     if (s > BAG_IS_OURS || (s == BAG_IS_OURS) == on) { game_cont(); return s; }
     if (!own_gone(g_pid)) r = phys_rw(at, (void *)(uintptr_t)want, 2, 1) || phys_rw(at, is, 2, 0) || memcmp(is, want, 2);
+    if (r && !own_gone(g_pid)) phys_rw(at, (void *)(uintptr_t)(on ? BAG_CODE + BAG_BEFORE : BAG_OURS), 2, 1);   /* half of it may be in: what was there before goes back */
     game_cont();
     if (g_own_gone) return s;
     if (r) { g_bag.fights = BAG_FIGHTS; lg("Motorcycle bags: the script could not be written, left alone"); return s; }
@@ -107,7 +108,7 @@ static void bag_tick(void) {
     if (g_own_gone) return;
     if (g_bag.told != 1 + s) {
         if (on && s > BAG_IS_OURS) lg("Motorcycle bags: %s, nothing is written", g_bag.why);
-        if (!on && s == BAG_IS_OURS) lg("Motorcycle bags: the row is off, but the clothes can be opened there: another mod's work, left alone");
+        if (!on && s == BAG_IS_OURS) lg("Motorcycle bags: the row is off, but the clothes can be opened there: the work of a Leonida before this one or of another mod, left alone");
     }
     g_bag.told = 1 + s;
     if (!on) return;

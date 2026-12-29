@@ -16,7 +16,7 @@
 
 /* ---- the game's memory: pieces at made-up addresses */
 static struct { uint64_t at; uint8_t b[0x800]; } g_mem[12];
-static int g_pieces, g_reads, g_writes, g_stops, g_stopped, g_dead, g_no_write;
+static int g_pieces, g_reads, g_writes, g_stops, g_stopped, g_dead, g_no_write, g_half;
 static int g_close_in, g_closed, g_most = 16;      /* the game closes at this read from now; reads since then */
 static const uint64_t g_base = 0x7000000;
 static uint8_t *mem(uint64_t a, size_t n) {
@@ -40,6 +40,7 @@ static int phys_rw(uint64_t a, void *b, size_t n, int w) {
     else if (!w && g_close_in && !--g_close_in) g_closed = 1;
     g_reads += !w;
     if (!p || g_dead || (w && g_no_write)) return -1;
+    if (w && g_half) { assert(g_stopped && a == g_place); g_half--; *p = *(uint8_t *)b; return -1; }   /* only the first byte gets in */
     if (w) { assert(g_stopped && n == 2 && a == g_place); g_writes++; memcpy(p, b, n); } else memcpy(b, p, n);
     return 0;
 }
@@ -97,7 +98,7 @@ static void load(uint64_t program) {
 static void unload(void) { put64(SLOTS + SLOT * SLOT_SIZE, 0); }
 static void fresh(int on) {
     memset(g_on, 0, sizeof g_on); g_on[cfg_index(BAG_KEY)] = on;
-    g_pieces = g_reads = g_writes = g_stops = g_stopped = g_dead = g_no_write = g_close_in = g_closed = g_own_gone = g_only_tab = lines = 0; verdict = -1;
+    g_pieces = g_reads = g_writes = g_stops = g_stopped = g_dead = g_no_write = g_half = g_close_in = g_closed = g_own_gone = g_only_tab = lines = 0; verdict = -1;
     logged[0] = text[0] = 0; g_between = NULL;
     g_play_s = 100;
     piece(g_base + BAG_SCRIPTS - 0x400); piece(g_base + PLAYER_PED - 0x400); piece(TABLE - 0x400); piece(SLOTS); piece(NODES); piece(HEADS);
@@ -169,11 +170,21 @@ static void others(void) {
         bgr_set(0); play(20); assert(!g_writes);
     }
     fresh(1); play(3); *mem(g_place, 1) ^= 0x40; bgr_set(0); play(20); assert(g_writes == 1);         /* no longer ours: off leaves it */
-    fresh(0); put(g_place, BAG_OURS, 2); play(60); assert(!g_writes && lines == 1 && strstr(logged, "another mod's work")); bgr_set(0); play(20); assert(!g_writes);
+    fresh(0); put(g_place, BAG_OURS, 2); play(60); assert(!g_writes && lines == 1 && strstr(logged, "the work of a Leonida before this one or of another mod")); bgr_set(0); play(20); assert(!g_writes);
     fresh(1); put(g_place, BAG_OURS, 2); play(3); assert(!g_writes && verdict == CHECK_OK); bgr_set(0); assert(g_writes == 1); only_bikes(PROGRAM, 0);   /* Leonida loaded again: ours */
     fresh(1); for (int i = 0; i < 100; i++) { play(2); put(g_place, BAG_CODE + BAG_BEFORE, 2); }      /* somebody puts the game's back each time */
     assert(g_writes == 1 + BAG_FIGHTS && strstr(logged, "again and again") && verdict == CHECK_WRONG);
     bgr_set(1); assert(g_writes == 2 + BAG_FIGHTS);                                                   /* switched again: tried again */
+}
+static void after_review(void) {
+    fresh(1); g_half = 1; play(4); only_bikes(PROGRAM, 0); rest_is_games(PROGRAM);                    /* half a write: the game's bytes are whole again */
+    assert(g_writes == 1 && g_stops == 1 && !g_stopped && verdict == CHECK_WRONG && strstr(logged, "could not be written"));
+    bgr_set(1); only_bikes(PROGRAM, 1); g_half = 1; bgr_set(0); only_bikes(PROGRAM, 1); bgr_set(0); only_bikes(PROGRAM, 0);   /* off, half of it: ours whole again, then off */
+    fresh(1); play(2); for (int i = 1; i <= 8; i++) { play(6); load(PROGRAM); } play(4);              /* the same save eight times, 6 s of play each: no fight */
+    assert(g_writes == 9 && verdict == CHECK_OK); only_bikes(PROGRAM, 1);
+    fresh(0); for (int i = 0; i < 50; i++) { bgr_set(1); only_bikes(PROGRAM, 1); bgr_set(0); only_bikes(PROGRAM, 0); }        /* on and off within one second */
+    rest_is_games(PROGRAM); assert(g_writes == 100 && g_stops == 100);
+    fresh(0); put(g_place, BAG_OURS, 2); play(20); bgr_set(1); bgr_set(0); only_bikes(PROGRAM, 0);    /* a Leonida before this one, row off since: on and off puts it right */
 }
 static void odd(void) {
     static const struct { uint64_t at; int n; } FIELD[] = { { TABLE - 0x70, 8 }, { TABLE - 0x68, 4 }, { TABLE - 0x64, 4 }, { TABLE - 0x30, 8 }, { TABLE - 0x20, 8 }, { TABLE - 0x18, 4 },
@@ -197,7 +208,7 @@ static void closes(void) {                          /* the game closes at any re
     for (int i = 1; i <= whole; i++) { fresh(1); play(2); g_close_in = i; int w = g_writes; bgr_set(0); assert(!g_stopped && g_writes <= w + 1); }
 }
 int main(void) {
-    normal(); loads(); at_the_stop(); others(); odd(); closes();
+    normal(); loads(); at_the_stop(); others(); after_review(); odd(); closes();
     printf("bags: the clothes open at a trunk and at a motorcycle's bags with the row on, 55 bytes compared, loads, other mods, broken tables and a closing game pass\n");
     return 0;
 }
