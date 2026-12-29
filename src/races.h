@@ -146,7 +146,7 @@ static void race_list(void) {                                      /* once in a 
 static int race_write(int i, const struct race_car *was, const struct race_block *b) {
     const uint64_t at = g_base + RACE_TABLE + 4 + (uint64_t)i * sizeof *was;
     struct race_car now;
-    if (phys_rw(at, &now, sizeof now, 0) || now.car != was->car || memcmp(&now.b, &was->b, sizeof now.b)) return -1;
+    if (phys_rw(at, &now, sizeof now, 0) || now.car != was->car || memcmp(&now.b, &was->b, sizeof now.b)) { own_gone(g_pid); return -1; }   /* asked here too: reads that differ may come from a closed game */
     if (own_gone(g_pid)) return -1;                                /* never through the page tables of a game that closed */
     if (phys_rw(at + offsetof(struct race_car, b), (void *)b, sizeof *b, 1)) return -1;
     if (phys_rw(at, &now, sizeof now, 0) || now.car != was->car || memcmp(&now.b, b, sizeof *b)) return -1;
