@@ -1181,6 +1181,7 @@ static int ytr_set(int v) { return live_set("No Yellow Tint", v); }
 #include "map_markers.h"
 #if HAS_WORLD
 #include "workout.h"
+#include "races.h"
 #include "faces.h"
 #endif
 static int exr_get(void) { return live_get("Explosion dismemberment"); }
@@ -1253,6 +1254,7 @@ static const struct orow OROWS[] = {
     { OWNTOG_TITLE_33, OWNTOG_VAL_33, "vip_no_criminal_profile", "No criminal profile", { "No criminal profile" }, NULL, NULL, NULL },
     { OWNTOG_TITLE_60, OWNTOG_VAL_60, "vip_no_relationship_loss", "No relationship loss", { "No relationship loss" }, NULL, rlr_get, rlr_set },
     { OWNTOG_TITLE_59, OWNTOG_VAL_59, "vip_no_workout", "No workout", { "No workout" }, NULL, gmr_get, gmr_set },
+    { OWNTOG_TITLE_68, OWNTOG_VAL_68, "vip_no_rubber_banding", "No rubber banding", { "No rubber banding" }, NULL, rbr_get, rbr_set },
     { OWNTOG_TITLE_48, OWNTOG_VAL_48, "vip_jason_look", "Jason's look", { JASON_FACES(JASON_AS) }, OR_JASON, jar_get, jar_set },
     { OWNTOG_TITLE_57, OWNTOG_VAL_57, "vip_lucia_look", "Lucia's look", { LUCIA_FACES(LUCIA_AS) }, OR_LUCIA, lur_get, lur_set },
     { OWNTOG_TITLE_64, OWNTOG_VAL_64, "vip_jason_hair", "Jason's hair", { JASON_HAIRS }, OR_JASON_PART, jhr_get, jhr_set },
@@ -1629,6 +1631,7 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
     world_new_game();
     rl_new_game();
     gym_new_game();
+    race_new_game();
     face_new_game();
     mk_new_game();
     ca_reset();
@@ -1683,6 +1686,8 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
             usleep((useconds_t)(wait < nap ? wait : nap) * 1000);
             if (proc_cr3(g_pid) != g_cr3) { alive = 0; break; }   /* game gone: never walk its freed page tables */
             if (!g_ca.drive) vrr_tick();
+            if (!g_ca.drive) race_tick();
+            if (g_own_gone) { alive = 0; break; }                  /* it closed during the look at a race */
             face_early();
             if (g_own_gone) { alive = 0; break; }                  /* it closed during the look at the faces' numbers */
             if (!g_ca.drive) ws_tick();

@@ -181,13 +181,14 @@ Limits of Menu Music on 2 (radio):
 | No Criminal Profile | off | Crimes no longer push your criminal profile below zero. A bad reputation is set back to zero when a save loads, and the next save keeps that for good. A good one can still drop to zero. From the next game start. | Yes |
 | No Relationship Loss | off | Losses no longer lower the relationship of Jason and Lucia. The story and the game's own limits still can. The game still shows its broken heart when a loss is held back. | Yes |
 | No Workout | off | Jason and Lucia no longer lose strength and cardio when they skip the gym. Training still counts, and what they have lost already does not come back. If you take Leonida away while this is on, your save keeps the pause until the next training, for a year of game time at most. | Yes |
+| No Rubber Banding | off | In a race, opponents behind you get no help to catch up, and those ahead of you no longer slow down to wait: a race can get harder too. They drive as fast as their cars can go. When all your opponents are through and you still drive, you usually have 60 seconds to finish: that is the game's own rule, but it comes up more often when nobody waits. Works during a race, for free races and some races of the story. The others have their own rules and stay as they are, and so do chases. Nothing of it is in your save. | Yes (free races; story races not yet) |
 | Uncensored | off | Only for the AU/NZ copy of the game (`PPSA38500`): brings back the three items it hides, for Jason and Lucia: Coke Baggie, Vitality Manifestick and Pure Manifestick. A Coke Baggie has the game's own effect: it fills your stamina, which then drains half as fast for 30 seconds, and it costs a quarter of your full health. It uses the animation of the smelling salts, because its own is not in this copy. Basic Beach and The Lock Box sell both Manifesticks for $5 each. What they do is [below](#manifesticks). The pictures of all three are Leonida's own. Applies from the next start of the game. Loading a save while it is not on removes the ones you have, also without Leonida. Its row in the menu shows in the AU/NZ copy only. | Yes |
 | **Money and Map** | | | |
 | Cash Steps | off | Fixed amount steps with D-pad Left / Right, L1 / R1 and L2 / R2: $1, $100 and $1,000 at an ATM, $100, $1,000 and $10,000 in BuckMe. | Yes |
 | Cash Keypad | off | Needs Cash Steps. Triangle at an ATM opens the number pad: type the amount you want. An amount the ATM does not allow changes nothing. | Yes |
 | More Map Markers | off | Up to 60 markers of your own on the map instead of 10. Saves keep them, also without Leonida. With this off, new ones work again once fewer than 10 are left. It goes off by itself if the game runs short of map icons. | Yes |
 
-"Tested" is for 01.003.001 on a base PS5 (FW 13.00): on `PPSA01547` for 3.3.0, on `PPSA38500` up to 3.2.0. 01.002.001 got a shorter test on the same console, without the options that are new since 3.1.0. Yes: seen working or measured in the game.
+"Tested" is for 01.003.001 on a base PS5 (FW 13.00): on `PPSA01547` since 3.3.0, on `PPSA38500` up to 3.2.0. 01.002.001 got a shorter test on the same console, without the options that are new since 3.1.0. Yes: seen working or measured in the game.
 Partly: switched on and checked in the game's memory or the log, not seen on screen.
 
 ### Looks
@@ -291,3 +292,6 @@ release on GitHub with the ELF and its SHA-256.
 
 Thanks to everyone who contributed to Leonida Enhanced Edition. Third-party code and its licences:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The idea for No Rubber Banding comes from [Honest Races](https://github.com/utachiwana/gta6-honest-races) by utachiwana, a mod for the PC. Its notes on how the game
+keeps a race close were a great help.

@@ -121,6 +121,7 @@ static const struct look_data LOOK_DATA[] = {
 #if HAS_WORLD
     { "weather types", WX_TYPES, 4, 1, 512 }, { "season table", WF_SETS, 8, 0, 0 }, { "seasons", WF_SETS + 8, 2, 4, 4 },
     { "scripts' save list", GYM_SAVES + 8, 8, 0, 0 }, { "script objects", GYM_POOLS, 8, 0, 0 }, { "piece lists", FACE_LISTS, 8, 0, 0 },
+    { "cars on a route", RACE_TABLE, 4, 0, 64 }, { "script threads", RACE_THREADS, 8, 0, 0 },
 #endif
 };
 static void look_values(void) {
