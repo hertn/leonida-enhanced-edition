@@ -181,6 +181,7 @@ Limits of Menu Music on 2 (radio):
 | No Criminal Profile | off | Crimes no longer push your criminal profile below zero. A bad reputation is set back to zero when a save loads, and the next save keeps that for good. A good one can still drop to zero. From the next game start. | Yes |
 | No Relationship Loss | off | Losses no longer lower the relationship of Jason and Lucia. The story and the game's own limits still can. The game still shows its broken heart when a loss is held back. | Yes |
 | No Workout | off | Jason and Lucia no longer lose strength and cardio when they skip the gym. Training still counts, and what they have lost already does not come back. If you take Leonida away while this is on, your save keeps the pause until the next training, for a year of game time at most. | Yes |
+| Clothes at Motorcycle Bags | off | Change clothes at the bags of a motorcycle, as at a car's trunk: open them, then turn the page with the same button. The outfits there are the ones you marked for the trunk at a wardrobe, the same as in your car. Only for motorcycles that have bags to open. Nothing of it is in your save but the clothes you put on. | Not yet |
 | Uncensored | off | Only for the AU/NZ copy of the game (`PPSA38500`): brings back the three items it hides, for Jason and Lucia: Coke Baggie, Vitality Manifestick and Pure Manifestick. A Coke Baggie has the game's own effect: it fills your stamina, which then drains half as fast for 30 seconds, and it costs a quarter of your full health. It uses the animation of the smelling salts, because its own is not in this copy. Basic Beach and The Lock Box sell both Manifesticks for $5 each. What they do is [below](#manifesticks). The pictures of all three are Leonida's own. Applies from the next start of the game. Loading a save while it is not on removes the ones you have, also without Leonida. Its row in the menu shows in the AU/NZ copy only. | Yes |
 | **Money and Map** | | | |
 | Cash Steps | off | Fixed amount steps with D-pad Left / Right, L1 / R1 and L2 / R2: $1, $100 and $1,000 at an ATM, $100, $1,000 and $10,000 in BuckMe. | Yes |
@@ -291,3 +292,6 @@ release on GitHub with the ELF and its SHA-256.
 
 Thanks to everyone who contributed to Leonida Enhanced Edition. Third-party code and its licences:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+How to find a loaded script of the game, for Clothes at Motorcycle Bags, was learned from
+[anywhere-loadout](https://github.com/bemfavivaEC807E52/gtavi-ps5-qol-payloads) by bemfavivaEC807E52.

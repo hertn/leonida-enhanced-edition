@@ -120,7 +120,7 @@ static const struct look_data LOOK_DATA[] = {
     { "relationship", RL_MGR, 8, 0, 0 }, { "map icons", MK_POOL, 8, 0, 0 }, { "button prompts", SI_PROMPTS, 8, 0, 0 },
 #if HAS_WORLD
     { "weather types", WX_TYPES, 4, 1, 512 }, { "season table", WF_SETS, 8, 0, 0 }, { "seasons", WF_SETS + 8, 2, 4, 4 },
-    { "scripts' save list", GYM_SAVES + 8, 8, 0, 0 }, { "script objects", GYM_POOLS, 8, 0, 0 }, { "piece lists", FACE_LISTS, 8, 0, 0 },
+    { "scripts' save list", GYM_SAVES + 8, 8, 0, 0 }, { "script objects", GYM_POOLS, 8, 0, 0 }, { "loaded scripts", BAG_SCRIPTS, 8, 0, 0 }, { "piece lists", FACE_LISTS, 8, 0, 0 },
 #endif
 };
 static void look_values(void) {
