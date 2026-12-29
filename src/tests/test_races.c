@@ -18,6 +18,7 @@
 /* ---- the game's memory: pieces at made-up addresses */
 static struct { uint64_t at; uint8_t b[0x2800]; } g_mem[8];
 static int g_pieces, g_writes, g_reads, g_dead;
+static int g_close_in, g_closed;          /* the game closes at this read from now; reads since then, 0 = it runs */
 static const uint64_t g_base = 0x7000000;
 static uint8_t *mem(uint64_t a, size_t n) {
     for (int i = 0; i < g_pieces; i++) if (a >= g_mem[i].at && a + n <= g_mem[i].at + sizeof g_mem[i].b) return g_mem[i].b + (a - g_mem[i].at);
@@ -36,6 +37,8 @@ static void (*g_after)(void);             /* and between the write and the look 
 static int phys_rw(uint64_t a, void *b, size_t n, int w) {
     uint8_t *p = mem(a, n);
     g_reads += !w;
+    if (g_closed) { assert(!w); assert(++g_closed <= 18); }   /* its page tables are gone: no write, and 16 reads at most until we notice */
+    else if (!w && g_close_in && !--g_close_in) g_closed = 1;
     if (!p || g_dead) return -1;
     if (!w) {
         if (g_between && n == 0x88) { void (*f)(void) = g_between; g_between = NULL; f(); }
@@ -49,6 +52,8 @@ static int phys_rw(uint64_t a, void *b, size_t n, int w) {
     if (g_after) { void (*f)(void) = g_after; g_after = NULL; f(); }
     return 0;
 }
+static int g_own_gone; static const int g_pid = 7;
+static int own_gone(int pid) { assert(pid == g_pid); return g_own_gone |= g_closed != 0; }
 static int cfg_index(const char *name) { for (int i = 0; i < N_GROUPS; i++) if (!strcmp(GROUPS[i].name, name)) return i; return -1; }
 static void lg(const char *f, ...) { va_list a; va_start(a, f); vsnprintf(logged, sizeof logged, f, a); va_end(a); lines++; if (getenv("SHOW")) puts(logged); }
 enum { CHECK_WRONG, CHECK_OK, CHECK_WAITS };
@@ -114,10 +119,10 @@ static struct race_block script_block(int style, int mode, int r) {
 
 /* the blocks of the other programs, as they give them (blocks.py), and the engine's own at the start of a route */
 struct other { uint8_t grip_on; float n[3 + 1]; uint8_t lead_on; float lead[4]; uint8_t band_on; float band[5]; uint8_t drive; float brakes, draft; int spin; };
-static const struct other OTHERS[] = {
+static const struct other OTHERS[] = {   /* the fifth is the nearest to a race: only the 0 instead of -20 tells it apart */
     { 1, { 0 }, 1, { -15, 30, 30, 7 }, 0, { 0 }, 0, 0, 0, 0 }, { 1, { 10, 25, 0.25f, 0.5f }, 1, { 50, 30, 100, 15 }, 0, { 0 }, 0, 0, 0, 0 },
     { 0, { 0, 0, 0.8f, 0.7f }, 1, { 20, 60, 100, 10 }, 0, { 0 }, 0, 0, 0, 0 }, { 1, { 1, 1, 0.25f, 0.5f }, 1, { 40, 18, 80, 12 }, 0, { 0 }, 0, 0, 0, 0 },
-    { 1, { 0.5f, 0.8f, 1.2f, 12 }, 0, { 0 }, 1, { 10, 10, 30, 24, -10 }, 0, 0, 0, 0 }, { 0, { 0, 0, 0, 2 }, 1, { 30, 100, 100, 17 }, 0, { 0 }, 0, 0, 0, 0 },
+    { 1, { 0, 20, 0.1f, 0.2f }, 0, { 0 }, 1, { 10, 10, 30, 24, -10 }, 0, 0, 0, 1 }, { 0, { 0, 0, 0, 2 }, 1, { 30, 100, 100, 17 }, 0, { 0 }, 0, 0, 0, 0 },
     { 1, { 0, 0, 0, 2 }, 1, { 20, 100, 100, 15 }, 0, { 0 }, 0, 0, 0, 0 }, { 0, { 0 }, 1, { 40, 30, 100, 5 }, 1, { 20, 5, 100, 30, -50 }, 1, 1.5f, 0, 0 },
     { 1, { 10, -20, 0, 0.2f }, 0, { 0 }, 1, { 0, 3, 60, 3, -40 }, 0, 0, 0, 0 }, { 1, { 10, -20, 0, 0.2f }, 0, { 0 }, 1, { -3, 3, -70, 3, -80 }, 0, 0, 0, 0 },
     { 0, { 20, 30, 0, 4 }, 0, { 0 }, 1, { 0, 3, 100, 3, 50 }, 1, 1, 0.5f, 0 }, { 0, { 50, 100, 0, 5 }, 0, { 0 }, 1, { 10, 5, 100, 5, -50 }, 1, 1.5f, 0, 0 },
@@ -160,7 +165,7 @@ static void rows(int band_off, int step) { assert(!rbr_set(band_off) && !rdr_set
 static void look(int n) { while (n--) { g_now += RACE_MS; race_tick(); } }
 static void new_game(void) {
     memset(g_mem, 0, sizeof g_mem); g_pieces = 0; memset(g_on, 0, sizeof g_on);
-    g_only_tab = g_dead = g_writes = lines = 0; g_between = g_after = NULL;
+    g_only_tab = g_dead = g_writes = lines = g_close_in = g_closed = g_own_gone = 0; g_between = g_after = NULL;
     piece(g_base + (RACE_TABLE & ~0xFFull)); piece(g_base + (RACE_THREADS & ~0xFFull));
     if (!mem(g_base + RACE_ME, 4)) piece(g_base + (RACE_ME & ~0xFFull));
     g_threads = piece(0x20000000); g_thread = piece(0x21000000); g_route = piece(0x22000000);
@@ -202,6 +207,7 @@ static void arithmetic(void) {
             }
             if (step == RACE_DEFAULT) continue;
             race_make(&g, 1, step, &o);                    /* on top of the game's */
+            const float low = fminf(-75, g.ahead);         /* nobody slower than in the stock game */
             assert(race_marked(&o) && !race_games(&o));
             for (float a = -300; a <= 300; a += 0.5f) {
                 struct car_now was = { .speed = 5 }, c = { .speed = 5 };
@@ -210,15 +216,18 @@ static void arithmetic(void) {
                 assert(step == RACE_EASY ? c.grip == was.grip : c.grip >= was.grip && c.grip <= was.grip + d->grip + 1e-5f);
                 if (!g.band_on) { assert(c.speed == 5); continue; }   /* the end of a race: what stands on the car stays */
                 float more = c.speed - was.speed;
+                assert(c.speed >= low);
                 assert(fabsf(more - d->speed) <= fabsf(d->speed) + 0.01f && more * d->speed >= -0.01f);        /* never the wrong way, never twice */
                 if (!cmp && fabsf(more - d->speed) > worst) worst = fabsf(more - d->speed);
-                if (a < g.middle - g.behind_m - 0.5f || a > g.middle + g.ahead_m + 0.5f) assert(fabsf(more - d->speed) < 0.01f);   /* outside the band: all of it */
+                if (a < g.middle - g.behind_m - 0.5f) assert(fabsf(more - d->speed) < 0.01f);   /* outside the band: all of it */
+                if (a > g.middle + g.ahead_m + 0.5f) assert(fabsf(c.speed - fmaxf(was.speed + d->speed, low)) < 0.01f);
             }
         }
     }
     for (int i = 0; i < N_OTHERS; i++) { struct race_block b = other_block(i); assert(!race_games(&b) && !race_marked(&b)); }
     struct race_block g = script_block(13, 1, 0), o;
     race_make(&g, 1, RACE_VERY_HARD, &o); assert(gap_speed(&g, 100) == -50 && gap_speed(&o, 100) == -42 && gap_speed(&o, -100) == 58 && fabsf(gap_speed(&o, 20) - gap_speed(&g, 20) - 8) < 0.01f);
+    g.ahead = -75; race_make(&g, 1, RACE_EASY, &o); assert(gap_speed(&g, 100) == -75 && gap_speed(&o, 100) == -75 && gap_speed(&o, -100) == 38);
     printf("arithmetic: on top of the rubber banding at most %.1f %% of speed is missing near the player\n", (double)worst);
 }
 
@@ -255,7 +264,7 @@ static void programs(void) {
     struct race_block g = script_block(1, 1, 0);
     race(6, 0, 1, 1); rows(1, 4); look(1);
     assert(g_writes == 5 && lines == 2 && strstr(logged, "3 scripts run: 17ca1d94 26aea22e 3b87e6a5"));
-    look(5); assert(lines == 2 && verdict == CHECK_OK && strstr(text, "No Rubber Banding on, Race Difficulty 4, 5 opponents, 5 blocks written"));
+    look(5); assert(lines == 2 && verdict == CHECK_OK && strstr(text, "No Rubber Banding on, Race Difficulty 4, 5 of 5 opponents have our numbers, 5 blocks written"));
     for (int m = 0; m < 5; m++) {                          /* the races of the story whose scripts were read */
         race(6, 0, 1, 1); thread_is(2, MISSIONS[m], 3, 1); rows(1, 2); look(1); assert(g_writes == 5);
         race(6, 0, 1, 1); thread_is(3, MISSIONS[m], 8, 1); rows(0, 3); look(1); assert(g_writes == 5);
@@ -336,6 +345,7 @@ static void odd(void) {
     rows(0, 1); look(1); assert(g_writes == 5 && lines == 3 && strstr(logged, "until now, No Rubber Banding off, Race Difficulty 2: the farthest opponents were 0 m ahead and 200 m behind"));
 
     race(6, 0, 1, 1); rows(0, 4); look(1); race_new_game(); look(20);      /* loaded again: ours is known by its mark and never taken for the game's */
+    assert(verdict == CHECK_WAITS && strstr(text, "0 of 5 opponents have our numbers"));
     race_make(&g, 1, 4, &o); assert(is(1, &o) && g_writes == 5); rows(0, 2); look(2); assert(is(1, &o));
     rows(0, 3); script_puts(1, g); look(1); race_make(&g, 1, 3, &o); assert(is(1, &o) && g_writes == 6);
     race(6, 0, 1, 1); rows(1, 4); look(1); { struct race_block b = block(1); b.power = 0.9f; script_puts(1, b); rows(0, 2); look(2); assert(is(1, &b) && is(2, &g)); }   /* another mod's hand in it: left alone */
@@ -344,8 +354,34 @@ static void odd(void) {
     new_game(); rows(1, 4); g_reads = 0; look(100); assert(g_reads <= 12 && !lines && !g_writes);   /* no race: one number once a second */
     assert(rdr_set(0) && rdr_set(5) && rdr_get() == 4);
 }
+/* 6: an opponent whose drive is started anew, races started again and again, a game that closes at any moment */
+static void later(void) {
+    struct race_block start = other_block(N_OTHERS - 1), g = script_block(1, 1, 0), o;
+    race(6, 0, 1, 1); rows(1, 4); look(3); int l = lines;
+    script_puts(2, start); look(30);                       /* the engine's own numbers: left alone, said once, counted */
+    assert(is(2, &start) && g_writes == 5 && lines == l + 1 && strstr(logged, "1 of 5 opponents had our numbers") && verdict == CHECK_OK && strstr(text, "4 of 5 opponents have our numbers"));
+    script_puts(2, g); look(1); race_make(&g, 0, 4, &o); assert(is(2, &o) && strstr(text, "5 of 5 opponents")); rows(0, 2); look(1); assert(is(2, &g));
+
+    race(8, 0, 1, 1); rows(1, 3); look(1); race_make(&g, 0, 3, &o);
+    for (int again = 1; again < 40; again++) {             /* other cars each time and never 3 s without one */
+        for (int i = 1; i < 8; i++) { uint32_t car = car_of(i + 8 * again); put(entry(i), &car, 4); script_puts(i, g); }
+        look(2);
+        for (int i = 1; i < 8; i++) assert(is(i, &o));
+    }
+    rows(0, 2); look(1); for (int i = 1; i < 8; i++) assert(is(i, &g));
+
+    int all = 0;
+    for (int k = 1; ; k++) {                               /* it closes at read k of the first look: 1000 threads, 23 opponents */
+        race(24, 0, 1, 1); rows(1, 4);
+        for (int i = 0; i < 1000; i++) { uint64_t t = g_thread; put(g_threads + (uint64_t)i * 8, &t, 8); }
+        thread_is(0, FREE_RACE, 3, 2); threads(1000);
+        g_close_in = k; g_reads = 0; look(1);
+        if (!g_closed) { all = g_reads; assert(g_writes == 23); break; }
+    }
+    assert(all > 1000 + 23 * 3);
+}
 int main(void) {
-    arithmetic(); combinations(); programs(); changing(); odd();
+    arithmetic(); combinations(); programs(); changing(); odd(); later();
     printf("races: rows, programs, cars that leave, broken tables: ok\n");
     return 0;
 }

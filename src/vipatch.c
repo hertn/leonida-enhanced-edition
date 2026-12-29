@@ -1668,6 +1668,7 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
             if (proc_cr3(g_pid) != g_cr3) { alive = 0; break; }   /* game gone: never walk its freed page tables */
             if (!g_ca.drive) vrr_tick();
             if (!g_ca.drive) race_tick();
+            if (g_own_gone) { alive = 0; break; }                  /* it closed during the look at a race */
             face_early();
             if (g_own_gone) { alive = 0; break; }                  /* it closed during the look at the faces' numbers */
             if (!g_ca.drive) ws_tick();

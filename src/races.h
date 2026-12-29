@@ -17,6 +17,7 @@
 #define RACE_MS 100                 /* between two looks in a race; the game's own block stands no longer than that */
 #define RACE_IDLE_MS 1000
 #define RACE_GONE_MS 3000           /* no opponent for so long: the race is over */
+#define RACE_SLOWEST (-75)          /* percent: the most the scripts hold a leader back, their comparison of the cars in it */
 #define RACE_KEY_BAND "No rubber banding"
 #define RACE_KEY_EASY "Race difficulty easy"
 #define RACE_KEY_HARD "Race difficulty hard"
@@ -48,7 +49,7 @@ struct race_kept { uint32_t car; struct race_block game, ours; };
 static struct {
     struct race_kept car[RACE_CARS]; int n;
     int64_t at, who_at, seen;          /* the next look, the next look at the programs, the last one with an opponent */
-    int on, who, band, step, changed, listed;   /* a race runs; its place in RACE_PROGRAMS or -1; the rows it was last written for; blocks written; race_list came */
+    int on, who, band, step, changed, listed, lost;   /* a race runs; its place in RACE_PROGRAMS or -1; the rows it was last written for; blocks written; race_list came; race_lost */
     const char *why;                   /* nothing is written for this reason, NULL = it is */
     float far_ahead, far_behind;                /* metres ahead and behind of the player, the most since the rows changed */
     uint32_t programs[64]; int running;
@@ -69,15 +70,17 @@ static int race_games(const struct race_block *b) {
 static int race_marked(const struct race_block *b) { return !memcmp(b->mark, RACE_MARK, 3); }
 /* The band with s more at every distance. It is a line from its value behind through 0 at the middle to its value ahead, so the values get s and the
    middle goes where the steeper side has its 0 then. The ends of the line stay where they are. Between the two old and new zeros, some metres around
-   the player, up to s is missing, everywhere else it is right to the last digit. */
+   the player, up to s is missing, everywhere else it is right to the last digit. Nobody is held back more than the scripts do it at their most. */
 static void race_shift(struct race_block *b, float s) {
     float x = b->behind > 0 ? b->behind_m / b->behind : -1, y = b->ahead < 0 ? b->ahead_m / -b->ahead : -1;   /* metres for one percent */
     float per = x < 0 ? y : y < 0 || x < y ? x : y, move = per < 0 ? 0 : s * per;
+    const float low = b->ahead < RACE_SLOWEST ? b->ahead : RACE_SLOWEST;
     b->behind_m = b->behind > 0 ? b->behind_m + move : s > 0 ? move : 0;
     b->ahead_m = b->ahead < 0 ? b->ahead_m - move : s < 0 ? -move : 0;
     if (b->behind_m < 0) b->behind_m = 0;
     if (b->ahead_m < 0) b->ahead_m = 0;
     b->middle += move; b->behind += s; b->ahead += s;
+    if (b->ahead < low) b->ahead = low;
 }
 static void race_make(const struct race_block *game, int band, int step, struct race_block *o) {   /* band: the rubber banding stays */
     const struct race_step *d = &RACE_STEPS[step];
@@ -119,6 +122,7 @@ static int race_program(void) {
     for (int i = 0; i < n; i++) {
         uint8_t b[0x354 - 0x2B8];               /* program at 0, state at +0x94, number of the thread at +0x98 */
         uint32_t program, id;
+        if (!(i % 16) && own_gone(g_pid)) return -1;
         if (thread[i] < 0x10000 || thread[i] >> 47 || phys_rw(thread[i] + 0x2B8, b, sizeof b, 0)) return -1;
         memcpy(&program, b, 4); memcpy(&id, b + 0x98, 4);
         if (!id || (b[0x94] >= 4 && b[0x94] <= 7)) continue;      /* a free one keeps the name of its last program; 4 to 7: it is over */
@@ -143,6 +147,7 @@ static int race_write(int i, const struct race_car *was, const struct race_block
     const uint64_t at = g_base + RACE_TABLE + 4 + (uint64_t)i * sizeof *was;
     struct race_car now;
     if (phys_rw(at, &now, sizeof now, 0) || now.car != was->car || memcmp(&now.b, &was->b, sizeof now.b)) return -1;
+    if (own_gone(g_pid)) return -1;                                /* never through the page tables of a game that closed */
     if (phys_rw(at + offsetof(struct race_car, b), (void *)b, sizeof *b, 1)) return -1;
     if (phys_rw(at, &now, sizeof now, 0) || now.car != was->car || memcmp(&now.b, b, sizeof *b)) return -1;
     g_race.changed++;
@@ -154,21 +159,30 @@ static struct race_kept *race_find(uint32_t car, int add) {
     g_race.car[g_race.n] = (struct race_kept){ .car = car };
     return &g_race.car[g_race.n++];
 }
-/* One car. want: ours goes in, else what the game had comes back, and only over ours. */
-static void race_one(int i, const struct race_car *c, int want, int band, int step) {
+/* Many restarts without a pause: only the cars that are in the table are remembered then. */
+static void race_forget(const struct race_car *c, int n) {
+    int left = 0;
+    for (int k = 0; k < g_race.n; k++) for (int i = 0; i < n; i++) if (c[i].car == g_race.car[k].car) { g_race.car[left++] = g_race.car[k]; break; }
+    g_race.n = left;
+}
+/* One car. want: ours goes in, else what the game had comes back, and only over ours. 1 = it has our numbers now. */
+static int race_one(int i, const struct race_car *c, int want, int band, int step) {
     const int games = race_games(&c->b);                           /* the script wrote a new one, or this is the first look */
     struct race_kept *k = race_find(c->car, games && want);
     struct race_block o;
-    if (!k || (games ? !want : !race_marked(&c->b))) return;       /* marked and no record: from before Leonida was loaded again. It stays until the script's next */
+    if (!k || (games ? !want : !race_marked(&c->b))) return 0;     /* marked and no record: from before Leonida was loaded again. It stays until the script's next */
     if (games) k->game = c->b;
-    else if (!want && memcmp(&c->b, &k->ours, sizeof o)) return;   /* not as we wrote it */
+    else if (!want && memcmp(&c->b, &k->ours, sizeof o)) return 0; /* not as we wrote it */
     if (want) race_make(&k->game, band, step, &o); else o = k->game;
-    if (memcmp(&o, &c->b, sizeof o) && !race_write(i, c, &o) && want) k->ours = o;
+    if (memcmp(&o, &c->b, sizeof o) && race_write(i, c, &o)) return 0;
+    if (want) k->ours = o;
+    return want;
 }
 static void race_gaps(const struct race_car *c, int n, int me) {   /* the most ahead and behind, for the log */
     float mine, m;
     if (me < 0 || me >= n || c[me].route < 0x10000 || c[me].route >> 47 || phys_rw(c[me].route + 0x160, &mine, 4, 0)) return;
     for (int i = 0; i < n; i++) {
+        if (!(i % 16) && own_gone(g_pid)) return;
         if (!c[i].car || phys_rw(c[i].route + 0x160, &m, 4, 0)) continue;
         m -= mine;
         if (!race_between(m, -100000, 100000)) continue;
@@ -186,9 +200,15 @@ static void race_say(const char *what) {
        (double)g_race.far_ahead, (double)g_race.far_behind, g_race.changed);
     g_race.far_ahead = g_race.far_behind = 0;
 }
+/* An opponent's drive was started anew: he has the engine's own numbers until the script writes his. The same car can get them after its finish or for
+   another part of a mission, nothing in the table tells that apart, so they are left alone. */
+static void race_lost(int lost, int cars) {
+    if (lost > g_race.lost) lg("Race: %d of %d opponents had our numbers and have others now, not those of a race: left alone until the script writes theirs", lost, cars);
+    g_race.lost = lost;
+}
 static void race_over(void) {
     if (g_race.on) race_say("over");
-    g_race.on = g_race.n = g_race.changed = 0; g_race.who_at = 0;
+    g_race.on = g_race.n = g_race.changed = g_race.lost = 0; g_race.who_at = 0;
 }
 static void race_check(int ok, const char *text) {                 /* the CHECK lines show it for the settings that are on */
     static const char *const KEYS[] = { RACE_KEY_BAND, RACE_KEY_EASY, RACE_KEY_HARD, RACE_KEY_VERY };
@@ -208,12 +228,15 @@ static void race_look(int64_t t) {
     static struct race_car c[RACE_CARS];
     uint32_t n = 0;
     int32_t me = -1;
-    int cars = 0, band = rbr_get() != 1, step = rdr_get();
+    int cars = 0, ours = 0, lost = 0, band = rbr_get() != 1, step = rdr_get();
     char s[64], said[160];
     if (step < 0) step = RACE_DEFAULT;
     int failed = phys_rw(g_base + RACE_TABLE, &n, 4, 0) || n > RACE_CARS || (n && (phys_rw(g_base + RACE_TABLE + 4, c, n * sizeof c[0], 0) || phys_rw(g_base + RACE_ME, &me, 4, 0)));
+    if (!failed && g_race.n == RACE_CARS) race_forget(c, (int)n);
     for (int i = 0; !failed && i < (int)n; i++) {                  /* car = 0: not an opponent in a race */
-        if (i == me || c[i].car == RACE_NOBODY || c[i].route < 0x10000 || c[i].route >> 47 || (!race_games(&c[i].b) && !race_marked(&c[i].b))) c[i].car = 0;
+        const int other = !race_games(&c[i].b) && !race_marked(&c[i].b);
+        lost += other && i != me && race_find(c[i].car, 0);
+        if (i == me || c[i].car == RACE_NOBODY || c[i].route < 0x10000 || c[i].route >> 47 || other) c[i].car = 0;
         cars += c[i].car != 0;
     }
     if (!cars) {                                                   /* between two parts of a race the table can be empty for a moment */
@@ -230,11 +253,14 @@ static void race_look(int64_t t) {
         if (g_race.on && was && !g_race.why) g_race.on = 0;        /* its program was not there yet at the first look: the line of a start comes now */
         else if (g_race.on && !was && g_race.why) lg("Race: nothing more is written, %s", g_race.why);
         race_gaps(c, (int)n, me);
+        if (g_own_gone) return;                                    /* it closed: game_loop ends */
     }
     const int own = band && step == RACE_DEFAULT;                  /* both rows on the game's own */
     if (g_race.on && (band != g_race.band || step != g_race.step)) race_say("until now");
     g_race.band = band; g_race.step = step;
-    for (int i = 0; i < (int)n && !g_only_tab; i++) if (c[i].car) race_one(i, &c[i], !own && !g_race.why, band, step);
+    for (int i = 0; i < (int)n && !g_only_tab; i++) if (c[i].car && !g_own_gone) ours += race_one(i, &c[i], !own && !g_race.why, band, step);
+    if (g_own_gone) return;
+    race_lost(lost, cars + lost);
     race_rows(s, sizeof s, band, step);
     const char *why = g_only_tab ? "a safe start changes no races" : g_race.why ? g_race.why : own ? "both rows stand on the game's own" : NULL;
     if (!g_race.on) {
@@ -244,8 +270,8 @@ static void race_look(int64_t t) {
         if (!g_race.listed || g_race.who < 0) { g_race.listed = 1; race_list(); }
     }
     if (why) snprintf(said, sizeof said, "%d opponents, nothing is written, %s", cars, why);
-    else snprintf(said, sizeof said, "%s, %d opponents, %d blocks written", s, cars, g_race.changed);
-    race_check(why ? CHECK_WAITS : CHECK_OK, said);
+    else snprintf(said, sizeof said, "%s, %d of %d opponents have our numbers, %d blocks written", s, ours, cars + lost, g_race.changed);
+    race_check(why || !ours ? CHECK_WAITS : CHECK_OK, said);
 }
 /* Once a second, ten times a second in a race. */
 static void race_tick(void) {

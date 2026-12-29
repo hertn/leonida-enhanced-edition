@@ -5,7 +5,7 @@
 #include <time.h>
 #include <sys/types.h>
 
-#define VERSION   "3.4.0-races1"
+#define VERSION   "3.4.0-races3"
 #define DIR_      "/data/leonida-ee"
 #define CFG       DIR_ "/settings.txt"
 #define ST_FILE   DIR_ "/store.txt"

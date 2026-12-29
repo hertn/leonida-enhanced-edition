@@ -65,7 +65,7 @@ DATA = (
     ("Movement files", "WALK_MOTIONS", "Jason's Look, Lucia's Look", "walk and idle"),
     ("What scripts save (training timers in it)", "GYM_SAVES", "No Workout", "strength and cardio of both, looked at every 5 s"),
     ("Cars that drive a route (how many, the table behind it)", "RACE_TABLE", "No Rubber Banding, Race Difficulty",
-     "the block for speed and grip of a race's opponents, ten times a second in a race"),
+     "the block for speed and grip of a race's opponents, ten times a second in a race; ours has `LEE` at `+0x29` of the block"),
     ("Shops and prices", "SP_SHOPS SP_PRICES", "Uncensored", "two items more, one price moved"),
     ("Item list", "BP_ITEMS", "Uncensored", "the pictures of three items"),
     ("Radio stations", "RADIO_OBJECT", "Custom Radio", "one hidden station becomes Custom"),
