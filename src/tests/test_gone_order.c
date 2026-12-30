@@ -19,6 +19,7 @@ int main(void) {
     check("vipatch.c", "failed = r->set((int)v);", "if (g_own_gone) return;");
     check("vipatch.c", "\n    orow_tick();", "if (g_own_gone) return;");
     check("vipatch.c", "{ rows_tick();", "if (g_own_gone) return;");
+    check("vipatch.c", "cd_tick();", "if (g_own_gone) return;");
     check("vipatch.c", "\n        fov_tick();", "if (g_own_gone) break;");
     check("vipatch.c", "face_early();", "if (g_own_gone) { alive = 0; break; }");
     check("vipatch.c", "radio_label_live()) ri_label();", "if (g_own_gone) { alive = 0; break; }");

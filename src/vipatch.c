@@ -59,8 +59,7 @@ static int cfg_line(char *b, int n, int *val, const char **k) {
     *k = s;
     if (!strcasecmp(s, "No Dynamic Gradient")) *k = "No Dark Edges";   /* old name from 1.6 test builds */
     if (dropped_key(*k)) return -2;
-    *val = atoi(eq + 1) != 0;
-    for (int i = 0; i < n; i++) if (!strcasecmp(*k, GROUPS[i].name)) return i;
+    for (int i = 0; i < n; i++) if (!strcasecmp(*k, GROUPS[i].name)) { *val = cfg_value(GROUPS[i].name, eq + 1); return i; }
     return -3;
 }
 /* settings.txt edited while the game runs (FTP): the LEONIDA start rows follow it through g_cfg, once a second. The
@@ -1447,6 +1446,7 @@ static void dm_tick(void) {
     lg("Dismemberment row: %u%%%s", v, w ? " (" DM_FILE " NOT written)" : "");
     if (v) switched("Dismemberment %u%%", v); else switched("Dismemberment off (the game's own chance)");
 }
+#include "camera_distance.h"
 static void rows_tick(void) {
     tog_tick();
     if (IS_HERE(gW21)) uw_tick();
@@ -1608,7 +1608,7 @@ static void fov_tick(void) {
     if (IS_HERE(gSN)) store_tick();
     fov_read(&t, &p);
     if (g_tab_ready) { rows_tick(); if (g_own_gone) return; tpfov_tick(t); }
-    if (g_own) { if (IS_HERE(gDM)) dm_tick(); nc_tick(); }
+    if (g_own) { if (IS_HERE(gDM)) dm_tick(); if (g_own_gone) return; if (IS_HERE(gCD)) cd_tick(); if (g_own_gone) return; nc_tick(); }
     if (IS_HERE(gGY) && g_own) gy_tick();
     if (g_game && g_cave && g_mem_t) {
         uint32_t third = 0, first_p = 0;
@@ -1633,6 +1633,7 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
     radio_new_game();
     cf_reset();
     world_new_game();
+    cd_new_game();
     rl_new_game();
     gym_new_game();
     race_new_game();
@@ -1740,6 +1741,7 @@ static int patch_game(uint64_t base, int n) {
         if (g_on[i] && in_own(&GROUPS[i])) g_own_pending = 1;
     if (g_uc.in_at) g_own_pending = 1;                  /* Uncensored is in: the baggie's code (baggie.h) */
     if (IS_HERE(gDM) && dm_saved()) g_own_pending = 1;                  /* Dismemberment has no settings.txt line */
+    if (cd_wanted(0) || cd_wanted(1)) g_own_pending = 1;                /* their code is not one of the settings' lines */
     if (ws_needs_block(base)) g_own_pending = 1;        /* its mark is there, but none of its code */
     if (looks_need_block()) g_own_pending = 1;          /* hair and beard: their code is not one of the settings' lines */
     if (!g_again) names_site_reset(base);               /* also with Custom radio off: an earlier run may have left its jump. Again: next_start did it */

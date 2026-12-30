@@ -163,6 +163,20 @@ def check_profile_hold(header):
         raise SystemExit("gPH: the jump there or back does not lead where it should, or the game's own instruction is not the last one")
 
 
+def check_camera_distance(header):
+    """The site of Camera Distance leads to its cave, and the cave does the site's own instruction first; its only ways out go back behind it."""
+    lines = body(header, "gCD")
+    if lines is None:
+        return
+    (at, size, code), (site, taken, new) = ROW.findall(lines)
+    old = re.search(rf'\{{{site}, \d+, "([0-9a-f]+)"', lines)[1]
+    at, site, taken, code, new = int(at, 16), int(site, 16), int(taken), bytes.fromhex(code), bytes.fromhex(new)
+    to = lambda a, b: a + 5 + int.from_bytes(b[1:5], "little", signed=True)
+    outs = [i for i in range(len(code) - 4) if code[i] == 0xE9 and to(at + i, code[i:]) == site + taken]
+    if to(site, new) != at or taken != 5 or code[:taken].hex() != old or len(outs) != 1:
+        raise SystemExit("gCD: the jump there or back does not lead where it should, or the game's own instruction is not the first one")
+
+
 def check_markers(header):
     """More Map Markers: the number in the code is the one the row's text names, and the game's list has room for it."""
     import tabrows
@@ -214,6 +228,7 @@ def check_asm(folder, compiled=False):
         ("gPRN", [2], "asm/prone_aim"),
         ("gRL", [0], "asm/relationship"),
         ("gPH", [0], "asm/profile_hold"),
+        ("gCD", [0], "asm/camera_distance"),
         ("gSI", [0], "asm/sights"),
         ("gFP", [0], "asm/fps_counter"),
         ("gSE", [0], "asm/season"),
@@ -267,6 +282,7 @@ def check_asm(folder, compiled=False):
         check_prone(header)
         check_relationship(header)
         check_profile_hold(header)
+        check_camera_distance(header)
         check_markers(header)
         # code the payload writes itself: the loader in shared.h, the radio's two in data_radio.h
         blobs = [("asm/ownload", bytes.fromhex(re.search(r'char OL_HEX\[\] = "([0-9a-f]+)"', header)[1]))]

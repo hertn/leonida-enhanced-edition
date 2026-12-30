@@ -31,6 +31,7 @@ KNOWN = {
     0x050E5FA4: "the name of a loading screen state (Skip Intro Logos)",
     0x011CFBC6: "a season's name", 0x01612DBB: "a story flag's name", 0x02580000: "600 frames in the upper half (season.asm)",
     0x00572BD4: "the hash of a name (fov_fp.asm)", 0x06210773: "an item's number, the Vitality Manifestick (stick_ask.asm)",
+    0x00CCCCCD: "from 0.7 to 2.0, the two as whole numbers (camera_distance.asm)",
     0x023E5A2F: "the key of a record's entry (looks_hair.asm)",
     0x05E47CA6: "undress.c's list of names, read as code", 0x0DBA8E88: "the same list, across two names",
 }
