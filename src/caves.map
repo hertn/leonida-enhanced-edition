@@ -67,7 +67,7 @@ own    | 0xE81C200 | 0xE81C300   | Cash keypad            |          | asm/cash_
 own    | 0xE81C300 | 0xE81C3C0   | Cash keypad            |          | request, answer and dialog text (cash.h struct ca_kp)
 own    | 0xE81D000 | 0xE81D300   | Prone                  |          | asm/prone_aim.asm: aiming while lying
 own    | 0xE81D300 | 0xE81D320   | Prone                  |          | state (prone.h struct pr_aim)
-own    | 0xE81D340 | 0xE81D374   | Prone                  |          | state (prone.h struct pr_box)
+own    | 0xE81D340 | 0xE81D37C   | Prone                  |          | state (prone.h struct pr_box)
 own    | 0xE81D400 | 0xE81D700   | Prone                  |          | asm/prone.asm
 own    | 0xE81E000 | 0xE81E200   | Looks' own hair        |          | asm/looks_hair.asm (sites 0x5B2391A and 0x5B2400E, 01.002.001: 0x5C2BABA and 0x5C2C1AE)
 own    | 0xE81E200 | 0xE81E990   | Looks' own hair        |          | the slots and who is chosen (looks_hair.h struct lh_box)

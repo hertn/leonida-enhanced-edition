@@ -16,10 +16,16 @@
 ;   PR_END     the function's way out: for 700 ms after a double tap, and at least 900 ms after its first tap, nothing here changes his
 ;              stance, so what the game makes of the second tap, even that late, cannot undo it. The game's action comes when the
 ;              button is let go: while it is still held the time goes on
-; Lying and standing are only wishes: his animations take them up, and there the game asks once more whether he may (0xDFF140,
-; 01.002.001: 0xA38420) before his stance changes, in this frame or the next.
+; Lying and standing are only wishes: his animations take them up, and there the game asks once more whether he may (PR_MAY) before his
+; stance changes, in this frame or the next.
 ; A double tap counts only when the first tap changed his stance: where he may not crouch nothing happens. A second tap that comes before
 ; that waits for it. The first tap runs before the game's own answer to it, so the stance kept is the one before the tap.
+; Getting up is different: the game has one whole movement from lying to standing (1.4 s, both hands push him off the ground), and another
+; one to a crouch, but from a crouch to standing it only blends the two poses. So a first tap that is passed on at once ends in a cut: the
+; second one stops the movement to the crouch in its first moments, and the hands leave the ground at once. While he lies the first tap is
+; therefore kept back for KEEP ms. Tapped again in that time he goes from lying to standing, else he crouches as ever, only that much later:
+;   PR_CROUCH  when the time is over
+;   PR_STAND   at the second tap, if the game's own question PR_MAY allows it (room above him); if not, PR_CROUCH
 ; First person and lying do not go together: with a gun he stayed down, one tap of R2 fired two or three rounds, and once the view was under
 ; the ground (seen on the console, the game asks nobody there). So while the first-person view is on he does not lie down, two taps are two of
 ; the game's, and a view that is switched on while he lies gets him up:
@@ -43,7 +49,10 @@ DEFAULT REL
 %define WHEN   0x28               ; u32 that time, ms
 %define AGAIN  0x2C               ; u32 1 = tapped again, his stance has not changed yet
 %define LAST   0x30               ; u32 the time that button went down or up, ms
+%define KEPT   0x34               ; u32 1 = he lies and the first tap is kept back
+%define WHOLE  0x38               ; u32 double taps that went from lying to standing in one movement
 %define TWICE  400                ; ms from the first tap to the second
+%define KEEP   250                ; ms the first tap is kept back while he lies
 %define NEAR   100                ; ms from the button to the game's action
 %define LONGEST TWICE + 700
 %define LATE   900                ; ms from one action to the next: the game's late one is within it
@@ -98,9 +107,7 @@ ORG CAVE
         cmp     r15d, 2
         jne     .taps
         call    first
-        jne     .taps
-        GO(PR_CROUCH)
-        ret
+        je      .crouch
 .taps:
         mov     edi, [r8 + UNTIL]
         sub     edi, esi
@@ -110,7 +117,29 @@ ORG CAVE
         lea     r9d, [r15 + 1]
         mov     edi, esi
         sub     edi, [r8 + FIRST]
-        test    ecx, ecx
+        cmp     dword [r8 + KEPT], 0
+        je      .none
+        cmp     r9d, 3
+        jne     .let                    ; he is getting up already, not by us
+        and     r10d, [r8 + BUTTON]
+        jz      .wait
+        mov     [r8 + BUTTON], r10d     ; more than one was kept: it is this one
+        mov     r11d, [r8 + FIRST]
+        jmp     .both
+.wait:  test    ecx, ecx
+        jz      .over
+        test    edx, edx
+        jnz     .end                    ; the first tap's own, a second frame long
+        jmp     .none                   ; the game's action: a tap too, below
+.over:  cmp     edi, KEEP
+        jb      .game
+        and     dword [r8 + KEPT], 0
+        cmp     edi, LONGEST
+        ja      .game                   ; this function did not run for a while (he aimed): too old
+.crouch:GO(PR_CROUCH)
+        ret
+.let:   and     dword [r8 + KEPT], 0
+.none:  test    ecx, ecx
         jz      .pad
         test    edx, edx
         jnz     .pad
@@ -138,10 +167,18 @@ ORG CAVE
         mov     [r8 + FROM], r9d
         and     dword [r8 + AGAIN], 0
         cmp     edi, TWICE
-        ja      .game
+        ja      .one
+        cmp     dword [r8 + KEPT], 0
+        jne     .both
         cmp     ecx, r9d
-        je      .game                   ; the one before did nothing
-        jmp     .second
+        jne     .second
+.one:   cmp     r9d, 3                  ; the first one, or the one before did nothing
+        jne     .game
+        mov     dword [r8 + KEPT], 1
+        jmp     .end
+.both:  and     dword [r8 + KEPT], 0
+        mov     ecx, 2
+        jmp     .time
 
 .pad:   mov     ecx, [r8 + FROM]
         mov     r11d, [r8 + FIRST]
@@ -185,7 +222,17 @@ ORG CAVE
 .up:    inc     dword [r8 + UPS]
         dec     r9d
         jz      .end                    ; he stands already
-        GO(PR_STAND)
+        dec     r9d
+        jz      .stand                  ; he crouches
+        sub     rsp, 8
+        mov     rdi, r14                ; the stance function keeps his stance part in it
+        xor     esi, esi
+        call    R(PR_MAY)
+        add     rsp, 8
+        test    al, al
+        jz      .crouch
+        inc     dword [R(S + WHOLE)]
+.stand: GO(PR_STAND)
         ret
 .rest:  mov     ecx, [r8 + BUTTON]
         test    ecx, [r8 + HELD]
