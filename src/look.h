@@ -6,7 +6,7 @@
 /* ---- one patch line in the game */
 enum { L_GAME, L_OURS, L_SHARED, L_OTHER, L_UNREAD };   /* the game's bytes, ours, those of another of our options, neither */
 static const struct { const char *name; const struct pline *l; int n; } LOOK_MORE[] = {   /* groups without a setting */
-    { "120 Hz pacing", ROW_LINES(gHZK) }, { "Color filter", ROW_LINES(gCFS) }, { "Dismemberment", ROW_LINES(gDM) },
+    { "120 Hz pacing", ROW_LINES(gHZK) }, { "Color filter", ROW_LINES(gCFS) }, { "Dismemberment", ROW_LINES(gDM) }, { "Camera Distance", ROW_LINES(gCD) },
     { "Weather and Time of Day", ROW_LINES(gWR) }, { "Season", ROW_LINES(gSE) }, { "Looks' own hair", ROW_LINES(gLH) },
 };
 #define NMORE (int)(sizeof LOOK_MORE / sizeof LOOK_MORE[0])
@@ -418,7 +418,7 @@ static void look_end(void) {                                   /* how it ended c
 static void look_settings(const int *on, const char *what, int want) {
     char b[220]; size_t n = 0; int count = 0;
     for (int i = 0; i < N_GROUPS; i++) {
-        if (on[i] != want) continue;
+        if (!!on[i] != want) continue;                         /* the camera's distances are percentages */
         const char *name = GROUPS[i].name;
         if (n && n + strlen(name) + 3 > sizeof b) { lg("%s: %s", what, b); n = 0; }
         n += (size_t)snprintf(b + n, sizeof b - n, "%s%s", n ? ", " : "", name);

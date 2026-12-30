@@ -163,6 +163,22 @@ def check_profile_hold(header):
         raise SystemExit("gPH: the jump there or back does not lead where it should, or the game's own instruction is not the last one")
 
 
+def check_camera_distance(header):
+    """Both sites of Camera Distance lead to its cave, each to its own way in, where the site's own instruction comes first; one way out for each, back behind it."""
+    lines = body(header, "gCD")
+    if lines is None:
+        return
+    (at, size, code), *sites = ROW.findall(lines)
+    at, code = int(at, 16), bytes.fromhex(code)
+    to = lambda a, b: a + 5 + int.from_bytes(b[1:5], "little", signed=True)
+    for (site, taken, new), way, length in zip(sites, (0, 0x150), (5, 8), strict=True):
+        old = re.search(rf'\{{{site}, \d+, "([0-9a-f]+)"', lines)[1]
+        site, taken, new = int(site, 16), int(taken), bytes.fromhex(new)
+        outs = [i for i in range(len(code) - 4) if code[i] == 0xE9 and to(at + i, code[i:]) == site + taken]
+        if to(site, new) != at + way or taken != length or code[way:way + taken].hex() != old or len(outs) != 1:
+            raise SystemExit("gCD: a jump there or back does not lead where it should, or the game's own instruction is not the first one")
+
+
 def check_markers(header):
     """More Map Markers: the number in the code is the one the row's text names, and the game's list has room for it."""
     import tabrows
@@ -173,7 +189,7 @@ def check_markers(header):
 
 # Ways into a group's code that are not at the start of one of its lines. None: checked one by one, in check_freecam and check_linked.
 ENTRIES = {"gFC": None, "gNC": None, "gBG": None, "gBP": None, "gW21": (0x26,), "gW32": (0x26,), "gV": (0x0A, 0x1E, 0x51),
-           "gMR": (0x80, 0xC0, 0x150), "gSTK": (0x30,), "gHZ1": (0x29,), "gRP": (0x18, 0x70), "gRL": (0x40,), "gLH": (0x170,), "gPRN": (0x10, 0x170, 0x180, 0x190)}
+           "gMR": (0x80, 0xC0, 0x150), "gSTK": (0x30,), "gHZ1": (0x29,), "gRP": (0x18, 0x70), "gRL": (0x40,), "gLH": (0x170,), "gPRN": (0x10, 0x170, 0x180, 0x190), "gCD": (0x150,)}
 
 
 def check_sites(folder, header):
@@ -214,6 +230,7 @@ def check_asm(folder, compiled=False):
         ("gPRN", [2], "asm/prone_aim"),
         ("gRL", [0], "asm/relationship"),
         ("gPH", [0], "asm/profile_hold"),
+        ("gCD", [0], "asm/camera_distance"),
         ("gSI", [0], "asm/sights"),
         ("gFP", [0], "asm/fps_counter"),
         ("gSE", [0], "asm/season"),
@@ -267,6 +284,7 @@ def check_asm(folder, compiled=False):
         check_prone(header)
         check_relationship(header)
         check_profile_hold(header)
+        check_camera_distance(header)
         check_markers(header)
         # code the payload writes itself: the loader in shared.h, the radio's two in data_radio.h
         blobs = [("asm/ownload", bytes.fromhex(re.search(r'char OL_HEX\[\] = "([0-9a-f]+)"', header)[1]))]

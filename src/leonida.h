@@ -5,7 +5,7 @@
 #include <time.h>
 #include <sys/types.h>
 
-#define VERSION   "3.4.0-rc1"
+#define VERSION   "3.4.0-rc2"
 #define DIR_      "/data/leonida-ee"
 #define CFG       DIR_ "/settings.txt"
 #define ST_FILE   DIR_ "/store.txt"
@@ -20,7 +20,8 @@
     "# 40 FPS needs 120 Hz output (the 120 Hz switch does it); without it 40 FPS is left out.\n" \
     "# Use 60 FPS OR 40 FPS, not both.\n" \
     "# First person: R3 + D-pad Right. Freecam: R3 + D-pad Left. No clothing: R3 + D-pad Up.\n" \
-    "# FOV: field of view from fov.txt (third person, fov=150), changed live while you play.\n\n"
+    "# FOV: field of view from fov.txt (third person, fov=150), changed live while you play.\n" \
+    "# Camera distance, Vehicle camera distance: percent, 70 to 200. 0 = the game's own.\n\n"
 /* store.txt as the payload writes it */
 #define ST_DEFAULT_TEXT \
     "The Store needs a PSN connection and is not available offline.\n" \

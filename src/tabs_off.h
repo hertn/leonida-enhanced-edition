@@ -5,6 +5,6 @@
 static const char *tabs_off(void) {
     int i = cfg_index("Unlock hidden settings");
     if (i < 0 || g_cfg[i] || g_on[i] || !supported_setting(&GROUPS[i])) return "";
-    return ". LEONIDA tabs off: Unlock hidden settings=1 in settings.txt brings them back";
+    return ". LEONIDA tabs off: Unlock hidden settings=1 in " CFG " brings them back from the next start";
 }
 #endif

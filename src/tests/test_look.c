@@ -414,6 +414,9 @@ int main(void) {
     age_ms = 299000; safe_tick(); assert(g_marked);                                       /* five minutes in the main menu are enough */
     age_ms = 301000; safe_tick(); assert(!g_marked && !MARK);
     look_top(); assert(has("settings.txt on: ") && has("settings.txt off: "));
+    { static int on[N_GROUPS]; int cam = cfg_index(CD_RIDE); assert(cam >= 0); memset(on, 0, sizeof on);                 /* a percentage is on */
+      logged[0] = 0; look_settings(on, "on", 1); assert(!has(CD_RIDE)); look_settings(on, "off", 0); assert(has(CD_RIDE));
+      on[cam] = 150; logged[0] = 0; look_settings(on, "off", 0); assert(!has(CD_RIDE)); look_settings(on, "on", 1); assert(has("on: " CD_RIDE)); }
     assert(!chdir("/") && !rmdir(dir));
     puts("look: first look, every option's CHECK, frame rate, score, values, safe start");
     return 0;

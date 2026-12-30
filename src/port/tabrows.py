@@ -7,7 +7,7 @@ game's data:
 * the label area at LABELS (lookup list, text objects, their shared vtable, strings) is built again from the 1.2.0
   labels still in use plus the new ones, with the 1.2.0 texts unchanged; it grows past the old 0xE808000 end;
 * the row list leaves the BSS tail (24 slots) for ROW_LIST in the own block;
-* two 1.2.0 rows change section (Radio Volume to Radio, Skip Intro Logos to System), and the seven Gyro rows get
+* two 1.2.0 rows change section (Radio Volume to Radio, Skip Intro Logos to System), First Person FOV its place in its own, and the seven Gyro rows get
   one description each instead of a shared one, No Motion Blur a true one and the two filter rows theirs for the new looks (RETEXT, MORE);
 * the new rows' title records (TITLES), row objects (after the labels) and u32 values (slots from 23) are added;
 * a second tab, LEONIDA PLAY, stands beside the first one (TAB_HEADS): a header more for asm/tab_list.asm, and a page number in the rows' records;
@@ -67,10 +67,11 @@ SECTIONS = {name: (joaat("vip_sec_" + name), text, prio, page) for page, section
 ) for name, text, prio in sections}
 # The rows with a picture for each of their settings, in the order of rowpic.h RP_ROWS; at most eight. The pictures: src/rowpics/<row without vip_>/<setting>.jpg
 PICTURES = ("vip_color_filter", "vip_jason_look", "vip_lucia_look")
-# 1.2.0 rows that move: title hash -> (section, row priority)
+# 1.2.0 rows that move or change their place in the section: title hash -> (section, row priority)
 MOVED = {
     0x948A2432: ("radio", 0x3E5),   # Radio Volume, was Experimental
     0xF456E802: ("system", 0x3E2),  # Skip Intro Logos, was Game Start
+    joaat("vip_fp_fov"): ("camera", 0x3E0),   # one up, for the two camera distances behind it
 }
 # 1.2.0 rows that get their own description: title hash -> (description key, text). In 1.2.0 the seven Gyro rows
 # shared one text (label 0x7F70E965), which started "(off by default)" even on a row that showed On. No Motion Blur's
@@ -101,7 +102,7 @@ DROPPED = {0x4EFABB6A, 0xDB978DFC, 0x3D69EFD6, 0x10F5829C, 0x0FDCBE8C, 0x57A7FFE
 MARKERS = 60                      # More Map Markers: the same number as in the versions' gMK (check_asm.py), 60 at most: the room in the game's list
 NEXT = " Applies from the next game start."
 # The new rows: (slot, key, title, description, section, row priority, max or 0 for on/off). The slot numbers the
-# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 71 to 127. The section says which tab. Order inside a section: priority, high first.
+# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 73 to 127. The section says which tab. Order inside a section: priority, high first.
 ROWS = [
     (23, "vip_frame_rate", "Frame Rate",
      "0 = 30 FPS (the game), 1 = 60 FPS, 2 = 40 FPS (needs 120 Hz). Without a PS5 Pro, 40 FPS only holds at 1080p." + NEXT, "performance", 0x3E9, 2),
@@ -131,12 +132,18 @@ ROWS = [
      "All other weather stays the same.", "picture", 0x3DE, 0),
     (28, "vip_tp_fov", "Third Person FOV",
      "0 = Off: the game's own view. 1-74 widens or narrows it: 14 = 100 %, each step 5 % "
-     "(35 % to 400 %). The value is also saved in fov.txt. Not used while Ultrawide is on.", "camera", 0x3E2, 74),
+     "(35 % to 400 %). The value is also saved in fov.txt. Not used while Ultrawide is on.", "camera", 0x3E3, 74),
+    (71, "vip_camera_distance", "Camera Distance",
+     "How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. Near, medium and far still "
+     "work. Not while a weapon is up, in first person or in Freecam.", "camera", 0x3DF, 200),
+    (72, "vip_vehicle_camera_distance", "Vehicle Camera Distance",
+     "The same in vehicles, in percent of the game's own distance: 70 to 200, 100 = the game's own. Near, medium and far still work. Not while a "
+     "weapon is up, in first person or in Freecam.", "camera", 0x3DE, 200),
     (29, "vip_first_person", "First Person",
-     "R3 + D-pad Right switches between first and third person." + NEXT, "camera", 0x3E1, 0),
+     "R3 + D-pad Right switches between first and third person." + NEXT, "camera", 0x3E2, 0),
     (62, "vip_fp_sights", "First Person Sights",
      "In first person, press R3 once while you aim: every L2 after that uses the sights until you press R3 again. On foot only. Works with "
-     "red dots too, scopes stay as they are.", "camera", 0x3E0, 0),
+     "red dots too, scopes stay as they are.", "camera", 0x3E1, 0),
     (30, "vip_freecam", "Freecam",
      "R3 + D-pad Left: a free camera you fly with the sticks. R3 + D-pad Left again to go back. "
      "The right stick follows the game's Inverted Controls setting.", "action", 0x3D5, 0),
@@ -241,6 +248,9 @@ ROWS = [
      "back. Time keeps running, and saves keep the new time. 0 = leave the clock alone.", "weather", 0x3EA, 23),
 ]
 
+# Rows with a number that does not begin at 0 or go up by 1: the row's key -> (the lowest one, the step)
+RANGES = {"vip_camera_distance": (70, 10), "vip_vehicle_camera_distance": (70, 10)}
+
 # Rows that show a name instead of their number: the row's key -> the game's option list the row uses, that list's own keys, and the names,
 # option 0 up. weather_names.h puts a longer list of ours in its place. The game asks the list too (here for the colors of the icons in shop
 # lists), so its options keep their keys and our labels have those; the options behind them have keys of our own (row key _10, _11, ...).
@@ -262,7 +272,7 @@ TEXTS = {
 NEEDS = {
     "vip_no_vignette": "g3", "vip_no_dark_edges": "gD", "vip_no_dof": "g4", "vip_no_lens_flare": "gL",
     "vip_no_motion_blur": "gMB", "vip_no_bloom": "gNB", "vip_no_heat_haze": "gHH", "vip_no_yellow_tint": "gYT", "vip_fps_counter": "gFP", "vip_color_filter": "gCFS", "vip_filter_strength": "gCFS",
-    "vip_ultrawide": "gW21 gW32", "vip_fp_fov": "gV", "vip_tp_fov": "gV", "vip_no_cam_shake": "gCS",
+    "vip_ultrawide": "gW21 gW32", "vip_fp_fov": "gV", "vip_tp_fov": "gV", "vip_camera_distance": "gCD", "vip_vehicle_camera_distance": "gCD", "vip_no_cam_shake": "gCS",
     "vip_first_person": "g2", "vip_fp_sights": "gSI", "vip_freecam": "gFC", "vip_prone": "gPRN",
     "vip_gyro": "gGY", "vip_gyro_tp": "gGY", "vip_gyro_fp": "gGY", "vip_gyro_sens": "gGY", "vip_gyro_sens_y": "gGY",
     "vip_gyro_inv_x": "gGY", "vip_gyro_inv_y": "gGY",
@@ -340,9 +350,9 @@ def label_area(labels, vtable):
     return area, {LABELS + 16 + 16 * i for i in range(n)} | set(range(objs, strings, 8))
 
 
-def title_record(sec, title, desc, order, maxv, options=0):
+def title_record(sec, title, desc, order, maxv, options=0, least=0, step=1):
     label, _, prio, page = SECTIONS[sec]
-    w = [page, page, label, prio, title, desc, 1 if maxv else 0, 0, 0, order, 0, maxv, 1 if maxv else 0] + [0] * 7
+    w = [page, page, label, prio, title, desc, 1 if maxv else 0, 0, 0, order, least, maxv, step if maxv else 0] + [0] * 7
     if options:                                    # kind 2: the list's option texts; its range is in the words for whole numbers too
         w[6], w[7], w[14] = 2, options, maxv
     return bytearray(struct.pack("<20I", *w))
@@ -490,7 +500,7 @@ def extend(data, pointers, old_list, left_out, texts):
             if h in hashes or any(h == x for x, _ in new):
                 raise ValueError(f"label hash {h:#x} of {key} option {i} is taken")
             new.append((h, text_ok(name)))
-        records.append((rec_at, title_record(sec, th, dh, order, maxv, options)))
+        records.append((rec_at, title_record(sec, th, dh, order, maxv, options, *RANGES.get(key, ()))))
         objects.append((key, value, rec_at, maxv))
     if len({r[0] for r in ROWS}) != len(ROWS) or min(r[0] for r in ROWS) <= 22 or max(r[0] for r in ROWS) >= SLOTS:
         raise ValueError("row slots must be unique, above the inert slots 21 and 22, and below SLOTS")

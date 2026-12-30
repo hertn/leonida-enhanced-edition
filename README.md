@@ -118,6 +118,8 @@ The rows are in the order of the two tabs. A row switches live unless it says "f
 | First Person | off | R3 + D-pad Right switches first and third person. From the next game start. | Yes |
 | First Person Sights | off | In first person the game remembers whether you aimed down the sights: press R3 once while you aim, and every L2 after that uses the sights until you press R3 again. On foot only. Works with red dots too, scopes stay as they are. | Yes |
 | First Person FOV | 0 | The same steps as Third Person FOV, on top of the game's own setting. | Not yet |
+| Camera Distance | 100 | How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. It works on top of the view button's near, medium and far, and the camera still comes closer at walls. It does not count while a weapon is up, in first person and in Freecam. | Not yet |
+| Vehicle Camera Distance | 100 | The same for vehicles. Boats and aircraft should follow it too, that is not tried yet. | Not yet |
 | Gyro Aim and its six rows | off | Hold L2 on foot and turn the controller to aim. The rows below it set third and first person, speed and direction. | Partly |
 | No Camera Shake | off | No shaking when shooting, from explosions and while driving fast. | Yes |
 | **Screen** | | | |

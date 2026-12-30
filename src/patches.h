@@ -2,6 +2,7 @@
    for: game/<version>/ (shared.h and one data_*.h per part) on the include path. */
 #ifndef LEONIDA_PATCHES_H
 #define LEONIDA_PATCHES_H
+#include <stdlib.h>
 #include <string.h>
 #include "data_code.h"
 #include "data_tab.h"
@@ -43,6 +44,7 @@ SHAPE(gSS, 2);    /* the cave, the site */
 SHAPE(gPRN, 9);   /* the cave and its site, the aim cave and its six */
 SHAPE(gRL, 3);    /* the cave, the two sites */
 SHAPE(gPH, 2);    /* the cave, the site */
+SHAPE(gCD, 3);    /* the cave, the two sites */
 SHAPE(gLH, 3);    /* the cave, the two sites */
 SHAPE(gMK, 1);
 SHAPE(gSI, 2);    /* the cave, the site */
@@ -58,6 +60,8 @@ _Static_assert(!IN_SHAPE(gHZ) || IN_SHAPE(gHZK), "120 Hz needs its frame pacing 
 
 /* The same list, in the same order, for every version: settings.txt is shared, and a setting a version does not have
    stays in the file. */
+#define CD_FOOT "Camera distance"
+#define CD_RIDE "Vehicle camera distance"
 static const struct pgroup GROUPS[] = {
   {"60 FPS", 1, LINES(g0)},
   {"40 FPS", 0, LINES(g40)},
@@ -73,6 +77,8 @@ static const struct pgroup GROUPS[] = {
   {"No Yellow Tint", 0, LINES(gYT)},
   {"FPS counter", 0, LINES(gFP)},
   {"No Camera Shake", 0, LINES(gCS)},
+  {CD_FOOT, 0, PAYLOAD_DATA(IN_SHAPE(gCD))},   /* these two hold a number, camera_distance.h */
+  {CD_RIDE, 0, PAYLOAD_DATA(IN_SHAPE(gCD))},
   {"Freecam", 0, LINES(gFC)},
   {"Prone", 0, LINES(gPRN)},
   {"Gyro aim", 0, LINES(gGY)},
@@ -122,6 +128,21 @@ static const struct pgroup GROUPS[] = {
 };
 #define N_GROUPS (int)(sizeof GROUPS / sizeof GROUPS[0])
 
+/* What a line of settings.txt says: on or off, for the camera's distance the percentage. There 0 is the game's own, and so is 100 and
+   everything that is no number from 70 to 200. */
+#define CD_MIN 70
+#define CD_MAX 200
+__attribute__((unused)) static int cfg_value(const char *name, const char *v) {
+    if (strcmp(name, CD_FOOT) && strcmp(name, CD_RIDE)) return atoi(v) != 0;
+    long n = strtol(v, NULL, 10);
+    return n < CD_MIN || n > CD_MAX || n == 100 ? 0 : (int)n;
+}
+/* 1 = the line names a percentage we do not have, or no number: it counts as the game's own, and the log says so */
+__attribute__((unused)) static int cfg_ignored(const char *name, const char *v) {
+    if ((strcmp(name, CD_FOOT) && strcmp(name, CD_RIDE)) || cfg_value(name, v)) return 0;
+    char *end; long n = strtol(v, &end, 10);
+    return end == v || end[strspn(end, " \t\r\n")] || (n != 0 && n != 100);
+}
 /* 1 = this version of the game has it: its lines, or the payload's data work */
 static int supported_setting(const struct pgroup *g) { return g->n ? IS_HERE(g->l) : !g->l; }
 #endif

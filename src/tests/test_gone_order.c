@@ -19,9 +19,11 @@ int main(void) {
     check("vipatch.c", "failed = r->set((int)v);", "if (g_own_gone) return;");
     check("vipatch.c", "\n    orow_tick();", "if (g_own_gone) return;");
     check("vipatch.c", "{ rows_tick();", "if (g_own_gone) return;");
+    check("vipatch.c", "cd_tick();", "if (g_own_gone) return;");
     check("vipatch.c", "\n        fov_tick();", "if (g_own_gone) break;");
     check("vipatch.c", "face_early();", "if (g_own_gone) { alive = 0; break; }");
     check("vipatch.c", "radio_label_live()) ri_label();", "if (g_own_gone) { alive = 0; break; }");
+    check("camera_distance.h", "\n    cd_out();", "if (g_own_gone) return;");
     check("radio_runtime.h", "    if (g_tab_ready) ri_label();", "if (g_own_gone) return 0;");
     check("radio_runtime.h", "    ri_picture();", "if (g_own_gone) return 0;");
     check("radio_label.h", "held_text_move(RI_HASH, str, buf);", "if (g_own_gone) return;");
