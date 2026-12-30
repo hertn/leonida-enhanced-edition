@@ -26,6 +26,8 @@
 ; therefore kept back for KEEP ms. Tapped again in that time he goes from lying to standing, else he crouches as ever, only that much later:
 ;   PR_CROUCH  when the time is over
 ;   PR_STAND   at the second tap, if the game's own question PR_MAY allows it (room above him); if not, PR_CROUCH
+; Where the game's answer at the site forbids the button it is not kept, and nothing happens, as ever; one that was kept before counts, as
+; it did when he crouched at once. The game looks at bits 0xC of +0x174 in his stance part too, this code does not.
 ; First person and lying do not go together: with a gun he stayed down, one tap of R2 fired two or three rounds, and once the view was under
 ; the ground (seen on the console, the game asks nobody there). So while the first-person view is on he does not lie down, two taps are two of
 ; the game's, and a view that is switched on while he lies gets him up:
@@ -49,7 +51,7 @@ DEFAULT REL
 %define WHEN   0x28               ; u32 that time, ms
 %define AGAIN  0x2C               ; u32 1 = tapped again, his stance has not changed yet
 %define LAST   0x30               ; u32 the time that button went down or up, ms
-%define KEPT   0x34               ; u32 1 = he lies and the first tap is kept back
+%define KEPT   0x34               ; u32 not 0 = he lies and the first tap is kept back
 %define WHOLE  0x38               ; u32 double taps that went from lying to standing in one movement
 %define TWICE  400                ; ms from the first tap to the second
 %define KEEP   250                ; ms the first tap is kept back while he lies
@@ -121,6 +123,8 @@ ORG CAVE
         je      .none
         cmp     r9d, 3
         jne     .let                    ; he is getting up already, not by us
+        cmp     edi, LONGEST
+        ja      .let                    ; this function did not run for a while (he aimed): too old
         and     r10d, [r8 + BUTTON]
         jz      .wait
         mov     [r8 + BUTTON], r10d     ; more than one was kept: it is this one
@@ -134,8 +138,6 @@ ORG CAVE
 .over:  cmp     edi, KEEP
         jb      .game
         and     dword [r8 + KEPT], 0
-        cmp     edi, LONGEST
-        ja      .game                   ; this function did not run for a while (he aimed): too old
 .crouch:GO(PR_CROUCH)
         ret
 .let:   and     dword [r8 + KEPT], 0
@@ -174,7 +176,10 @@ ORG CAVE
         jne     .second
 .one:   cmp     r9d, 3                  ; the first one, or the one before did nothing
         jne     .game
-        mov     dword [r8 + KEPT], 1
+        cmp     al, 1                   ; al is still the game's answer: 0 = the button is allowed
+        sbb     ecx, ecx
+        mov     [r8 + KEPT], ecx
+        jz      .game                   ; forbidden: nothing is kept, nor an older one
         jmp     .end
 .both:  and     dword [r8 + KEPT], 0
         mov     ecx, 2

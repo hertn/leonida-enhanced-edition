@@ -26,7 +26,7 @@ static void pr_tick(void) {
     static const char *button = "";
     if (b.button && strcmp(button, pr_button(b.button))) { button = pr_button(b.button); lg("Prone: crouch is on %s (held %08x)", button, b.button); }
     check_ran("Prone", b.calls);
-    check_value("Prone", CHECK_OK, "double tap: %u times to lie down, %u times to get up (%u in one movement); aiming lying: %u frames, poses %u the game's, %u ours, %u none (%08x); last lifted for: %s (%08x)",
+    check_value("Prone", CHECK_OK, "double tap: down %u, up %u (%u whole); aiming lying: %u frames, poses %u the game's, %u ours, %u none (%08x); last lifted for: %s (%08x)",
                 b.downs, b.ups, b.whole, a.let, a.own, a.asked, a.empty, a.who, pr_why(a.why), a.why);
 }
 #endif
