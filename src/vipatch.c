@@ -1732,6 +1732,7 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
 
 #include "code_wait.h"
 #include "next_start.h"
+#include "tabs_off.h"
 static int patch_game(uint64_t base, int n) {
     g_tab_ready = g_stations_ready = 0;
     g_own = g_own_pending = 0; g_own_tries = g_own_mapped = g_own_claimed = g_own_gone = 0; g_own_last_n = -1;
@@ -1829,9 +1830,9 @@ static int patch_game(uint64_t base, int n) {
             if (frame_data_ok()) phys_rw(base + FRAME_US, &us, 4, 1);
         }
     }
-    if (skipped) notify("%d patches in place, %d skipped (see /data/leonida-ee/payload.log)", ok + already, skipped);
-    else if (!ok && already) notify("%d patches already in place (an earlier run patched this game)", already);
-    else notify("%d patches applied", ok + already);
+    if (skipped) notify("%d patches in place, %d skipped (see /data/leonida-ee/payload.log)%s", ok + already, skipped, tabs_off());
+    else if (!ok && already) notify("%d patches already in place (an earlier run patched this game)%s", already, tabs_off());
+    else notify("%d patches applied%s", ok + already, tabs_off());
     lg("done: %d applied, %d already, %d skipped, %d later", ok, already, skipped, later);
     taken_tell();
     if (g_waits) notify("Some rows count only from the next start of GTA VI");
