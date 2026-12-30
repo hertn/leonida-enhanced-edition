@@ -134,8 +134,8 @@ ROWS = [
      "0 = Off: the game's own view. 1-74 widens or narrows it: 14 = 100 %, each step 5 % "
      "(35 % to 400 %). The value is also saved in fov.txt. Not used while Ultrawide is on.", "camera", 0x3E3, 74),
     (71, "vip_camera_distance", "Camera Distance",
-     "How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. Walls still bring "
-     "it closer. Not while a weapon is up, in first person or in Freecam.", "camera", 0x3DF, 200),
+     "How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. "
+     "Not while a weapon is up, in first person or in Freecam.", "camera", 0x3DF, 200),
     (72, "vip_vehicle_camera_distance", "Vehicle Camera Distance",
      "The same in vehicles, in percent of the game's own distance: 70 to 200, 100 = the game's own. Not while a "
      "weapon is up, in first person or in Freecam.", "camera", 0x3DE, 200),
