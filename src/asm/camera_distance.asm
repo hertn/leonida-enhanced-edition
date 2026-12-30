@@ -3,8 +3,9 @@
 ; them: near, medium and far of the view button, crouching and speed keep their part in it. The game moves the camera away from a wall
 ; after this, so that stays right.
 ; The factor is one of two, on foot or in a vehicle, and 1 while a weapon is up: aiming is the game's own. It moves to a new one within a third
-; of a second. At 1 nothing is multiplied. A number that is none, or outside 0.7 to 2, counts as 1.
-; The game keeps the distance the camera had the frame before, as long as it is between those two. While the factor is on its way that
+; of a second, by the game's own frame time, also while he stands. At 1 nothing is multiplied. A number that is none, or outside 0.7 to 2, counts as 1.
+; The game keeps the distance the camera had the frame before, as long as it is between those two; only when its own data change while he
+; stands it takes the same share of the new two. While the factor is on its way that
 ; distance has to go with it, or the camera stays at the shortest one after he aimed: the second site multiplies it by the step the factor
 ; made in this frame. So the camera is always at the factor times the distance the game alone would give it.
 ; Only for the third person camera, known by its class: another one is made of the same parts.
@@ -35,7 +36,9 @@ BITS 64
 %define ONE    0x3F800000
 %define LEAST  0x3F333333         ; 0.7
 %define SPAN   0x40000000 - LEAST ; to 2.0
-%define SPEED  0x40400000         ; 3.0 a second
+%define SPEED  0x3649539C         ; 0.000003 a microsecond, 3 a second
+%define SHORT  5000               ; us: the frame time counts as one from 5 to 50 ms, so that a load is no jump and a 0 does not stand still
+%define LONG   50000
 ORG CAVE
 %define R(x) rel $$ + ((x) - CAVE)
 
@@ -77,9 +80,14 @@ ORG CAVE
         vmovd   xmm1, ecx
         vmovd   xmm2, edx
         vsubss  xmm1, xmm1, xmm2        ; how far it still is
-        mov     eax, [R(CD_DT)]
-        btr     eax, 31
-        vmovd   xmm3, eax
+        mov     eax, [R(FRAME_US)]
+        mov     r10d, SHORT
+        cmp     eax, r10d
+        cmovb   eax, r10d
+        mov     r10d, LONG
+        cmp     eax, r10d
+        cmova   eax, r10d
+        vcvtsi2ss xmm3, xmm3, eax
         mov     eax, SPEED
         vmovd   xmm4, eax
         vmulss  xmm3, xmm3, xmm4        ; how far it gets in this frame
@@ -88,7 +96,7 @@ ORG CAVE
         btr     eax, 31
         vmovd   xmm4, eax
         vucomiss xmm4, xmm3
-        jbe     .there                  ; also when one of them is no number
+        jbe     .there
         vmovd   eax, xmm3
         and     edx, 0x80000000
         or      eax, edx                ; the same way

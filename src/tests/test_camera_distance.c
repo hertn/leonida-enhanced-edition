@@ -76,6 +76,9 @@ __asm__(".text\n.globl run_site\nrun_site:\n"
         "pop %r15; pop %r14; pop %r13; pop %r12; pop %rbp; pop %rbx; ret\n");
 extern void run_site(void);
 
+/* How he moves: 0 while he stands, 0.27 to 0.93 while he walks (seen on the console). The game's camera reads it, 3.4.0-rc2 took it for the time of a
+   frame, and the camera did not move while he stood. Ours must not look at it. */
+#define MOVES (CD_SITE == 0x111AF6Du ? 0xAD0E3D4u : 0xADB71A4u)
 static uint8_t *camera, *part, *director, *radio;      /* the camera, its part with the distances, what tells weapon and vehicle */
 static const float DATA[4] = { 2.5f, 3.5f, 1.25f, -7 }, SCALE[4] = { 1, 1.5f, 0.1f, 3 };
 static float out[4];
@@ -108,8 +111,8 @@ static void passes(int n) { while (n--) pass(); }
 static int near_(float a, float b) { return fabsf(a - b) < 1e-5f; }
 static float okay(float f) { return f >= 0.7f && f <= 2.0f ? f : 1.0f; }
 /* The rule in C: where the factor is after this frame */
-static float rule(float now, float want, int up, float dt) {
-    float to = up ? 1.0f : okay(want), from = okay(now), step = fabsf(dt) * 3.0f;
+static float rule(float now, float want, int up, uint32_t us) {
+    float to = up ? 1.0f : okay(want), from = okay(now), step = (float)(us < 5000 ? 5000 : us > 50000 ? 50000 : us) * 3e-6f;
     return fabsf(to - from) > step ? from + copysignf(step, to - from) : to;
 }
 static void game_like_new(void) {
@@ -129,7 +132,7 @@ int main(void) {
     game_like_new();
     p64(camera, g_base + GY_VT_TP); memcpy(part + 0x10, SCALE, 16); p32(part + 8, 0x40490FDB);
     p64(at(GY_DIRECTOR), (uint64_t)(uintptr_t)director); p64(at(RADIO_OBJECT), (uint64_t)(uintptr_t)radio); director[0x300] = 0xFF;
-    float dt = 1 / 60.f; memcpy(at(CD_DT), &dt, 4);
+    uint32_t us = 16667; float dt = 1 / 60.f; p32(at(FRAME_US), us);
 
     /* not in: the game's own instruction */
     assert(near_(pass(), 1)); float own[4]; memcpy(own, out, 16); for (int i = 0; i < 4; i++) assert(own[i] == DATA[i] * SCALE[i]);
@@ -145,12 +148,13 @@ int main(void) {
     }
 
     /* every mix: beside the rule in C */
-    static const float F[] = { 0, 0.7f, 0.8f, 1, 1.1f, 1.5f, 2, 2.5f, NAN }, T[] = { 0, 1 / 120.f, 1 / 60.f, 1 / 30.f, 0.5f, -1 / 60.f, NAN, INFINITY };
+    static const float F[] = { 0, 0.7f, 0.8f, 1, 1.1f, 1.5f, 2, 2.5f, NAN }, WALK[] = { 0, 0.27f, 0.93f, NAN };
+    static const uint32_t T[] = { 0, 1000, 8333, 16667, 25000, 33333, 50000, 0xFFFFFFFF };
     static const uint8_t WEAPON[] = { 0xFF, 0, 1, 3, 2, 0x7F };
     int n = 0;
     for (unsigned a = 0; a < 9; a++) for (unsigned b = 0; b < 9; b++) for (unsigned c = 0; c < 9; c++) for (unsigned t = 0; t < 8; t++) for (unsigned w = 0; w < 6; w++) for (int car = 0; car < 2; car++) {
         BOX = (struct cd_box){ { { .want = F[a] }, { .want = F[b] } }, .now = F[c] };
-        memcpy(at(CD_DT), &T[t], 4); director[0x300] = WEAPON[w]; p64(radio + 0xF98, car ? 0x12345678 : 0);
+        p32(at(FRAME_US), T[t]); memcpy(at(MOVES), &WALK[n % 4], 4); director[0x300] = WEAPON[w]; p64(radio + 0xF98, car ? 0x12345678 : 0);
         float x = rule(F[c], car ? F[b] : F[a], WEAPON[w] != 0xFF, T[t]), got = pass();
         assert(near_(got, x) && near_(BOX.now, x) && BOX.way[car].used == BOX.now && !BOX.way[!car].frames && BOX.way[car].frames == 1 && BOX.aimed == (WEAPON[w] != 0xFF) && !BOX.other);
         assert(BOX.now >= 0.7f && BOX.now <= 2 && BOX.way[car].nearest == own[0] && BOX.way[car].farthest == own[1] && near_(BOX.way[car].at, 3.1415927f));
@@ -158,7 +162,7 @@ int main(void) {
         assert(BOX.way[0].want == F[a] || F[a] != F[a]); n++;
         assert(near_(held(3.3f) * okay(F[c]), 3.3f * BOX.now));    /* the distance goes the same way as the factor */
     }
-    memcpy(at(CD_DT), &dt, 4); director[0x300] = 0xFF; p64(radio + 0xF98, 0);
+    p32(at(FRAME_US), us); director[0x300] = 0xFF; p64(radio + 0xF98, 0);
 
     /* it moves there in a third of a second, never past it, and stays; a weapon up and down again; into a car */
     BOX = (struct cd_box){ { { .want = 2 }, { .want = 0.7f } }, .now = 1 };
@@ -175,6 +179,13 @@ int main(void) {
         do { pass(); float f = held(far), x = far; far = f; assert(fabsf(f - x) <= 3 * 3 * dt + 1e-3f && ++k < 40); } while (BOX.step != 1);
         assert(fabsf(far - 3 * (turn & 1 ? 2.0f : 1)) < 1e-3f);
     }
+
+    /* a third of a second at every frame rate, whether he stands or walks */
+    for (unsigned f = 0; f < 5; f++) for (unsigned w = 0; w < 4; w++) {
+        static const uint32_t RATE[] = { 60, 40, 30, 24, 20 }; p32(at(FRAME_US), 1000000 / RATE[f]); memcpy(at(MOVES), &WALK[w], 4);
+        for (int up = 1; up >= 0; up--) { director[0x300] = up ? 0 : 0xFF; for (k = 0; BOX.now != (up ? 1 : 2); k++) { pass(); assert(k < 30); } assert(abs(k - (int)(RATE[f] / 3)) <= 1); }
+    }
+    p32(at(FRAME_US), us); p32(at(MOVES), 0);
 
     /* another camera of the same parts, no director, no radio object */
     p64(camera, g_base + GY_VT_TP + 8); k = (int)BOX.way[0].frames; pass(); assert(!memcmp(out, own, 16) && BOX.other == 1 && (int)BOX.way[0].frames == k && BOX.now == 2);
