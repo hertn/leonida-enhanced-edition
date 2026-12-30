@@ -44,7 +44,7 @@ SHAPE(gSS, 2);    /* the cave, the site */
 SHAPE(gPRN, 9);   /* the cave and its site, the aim cave and its six */
 SHAPE(gRL, 3);    /* the cave, the two sites */
 SHAPE(gPH, 2);    /* the cave, the site */
-SHAPE(gCD, 2);    /* the cave, the site */
+SHAPE(gCD, 3);    /* the cave, the two sites */
 SHAPE(gLH, 3);    /* the cave, the two sites */
 SHAPE(gMK, 1);
 SHAPE(gSI, 2);    /* the cave, the site */
@@ -136,6 +136,12 @@ __attribute__((unused)) static int cfg_value(const char *name, const char *v) {
     if (strcmp(name, CD_FOOT) && strcmp(name, CD_RIDE)) return atoi(v) != 0;
     long n = strtol(v, NULL, 10);
     return n < CD_MIN || n > CD_MAX || n == 100 ? 0 : (int)n;
+}
+/* 1 = the line names a percentage we do not have, or no number: it counts as the game's own, and the log says so */
+__attribute__((unused)) static int cfg_ignored(const char *name, const char *v) {
+    if ((strcmp(name, CD_FOOT) && strcmp(name, CD_RIDE)) || cfg_value(name, v)) return 0;
+    char *end; long n = strtol(v, &end, 10);
+    return end == v || end[strspn(end, " \t\r\n")] || (n != 0 && n != 100);
 }
 /* 1 = this version of the game has it: its lines, or the payload's data work */
 static int supported_setting(const struct pgroup *g) { return g->n ? IS_HERE(g->l) : !g->l; }

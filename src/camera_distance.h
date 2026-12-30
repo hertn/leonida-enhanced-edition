@@ -6,38 +6,43 @@
 
 #define CD_BOX 0xE81BE80u
 struct cd_way { float want, used; uint32_t frames; float nearest, farthest, at; };
-struct cd_box { struct cd_way way[2]; float now; uint32_t aimed, other; };         /* asm/camera_distance.asm; on foot, in a vehicle */
-_Static_assert(sizeof(struct cd_way) == 0x18 && sizeof(struct cd_box) == 0x3C && offsetof(struct cd_box, now) == 0x30, "layout of asm/camera_distance.asm");
+struct cd_box { struct cd_way way[2]; float now, step; uint32_t aimed, other; };         /* asm/camera_distance.asm; on foot, in a vehicle */
+_Static_assert(sizeof(struct cd_way) == 0x18 && sizeof(struct cd_box) == 0x40 && offsetof(struct cd_box, now) == 0x30, "layout of asm/camera_distance.asm");
 static const struct { uint32_t title, val; const char *key, *name, *cfg, *where; } CD_ROWS[2] = {
     { OWNTOG_TITLE_71, OWNTOG_VAL_71, "vip_camera_distance", "Camera Distance", CD_FOOT, "on foot" },
     { OWNTOG_TITLE_72, OWNTOG_VAL_72, "vip_vehicle_camera_distance", "Vehicle Camera Distance", CD_RIDE, "in a vehicle" },
 };
 static int g_cd_row[2] = { -1, -1 };       /* what the row showed at the last look, -1 = not seen yet */
 static int g_cd_in;                        /* in this game: 0 = not looked at yet, 1 = done, -1 = its place holds other code */
+static int g_cd_code;                      /* our code may be in the game: cd_out has to look */
 
 static int cd_wanted(int k) { int i = cfg_index(CD_ROWS[k].cfg); return i < 0 || !IS_HERE(gCD) ? 0 : g_on[i]; }   /* percent, 0 = the game's own */
-static void cd_new_game(void) { g_cd_row[0] = g_cd_row[1] = -1; g_cd_in = 0; }
+static void cd_new_game(void) { g_cd_row[0] = g_cd_row[1] = -1; g_cd_in = g_cd_code = 0; }
 /* The factors, and the code when one of them is not the game's own. The code goes out later (cd_out): first the camera moves back. */
 static int cd_apply(const int percent[2]) {
-    static const float one = 1.0f;
+    static const float one[2] = { 1.0f, 1.0f };                        /* now and step */
     int st = live_state(gCD, N_LINES(gCD));
     if (st < 0) return -1;
+    g_cd_code = 1;
     for (int k = 0; k < 2; k++) {
         float f = (float)(percent[k] ? percent[k] : 100) / 100.0f, r = 0;
         uint64_t at = g_base + CD_BOX + (uint64_t)k * sizeof(struct cd_way);
         if (phys_rw(at, &f, 4, 1) || phys_rw(at, &r, 4, 0) || r != f) return -1;
     }
     if (st || (!percent[0] && !percent[1])) return 0;
-    if (phys_rw(g_base + CD_BOX + offsetof(struct cd_box, now), (void *)&one, 4, 1)) return -1;
+    if (phys_rw(g_base + CD_BOX + offsetof(struct cd_box, now), (void *)one, sizeof one, 1)) return -1;
     return live_write(gCD, N_LINES(gCD), 1);
 }
 static void cd_out(void) {
     float now = 0;
-    if (cd_wanted(0) || cd_wanted(1) || live_state(gCD, N_LINES(gCD)) != 1) return;
+    if (!g_cd_code || cd_wanted(0) || cd_wanted(1)) return;
+    int st = live_state(gCD, N_LINES(gCD));
+    if (st != 1) { g_cd_code = st < 0; return; }                       /* out: no more looks */
     if (phys_rw(g_base + CD_BOX + offsetof(struct cd_box, now), &now, 4, 0) || now != 1.0f) return;   /* still on its way, or no such camera now */
     if (!live_write(gCD, N_LINES(gCD), 0)) lg("Camera Distance: the game's own again, our code is out");
 }
 static void cd_check(void) {
+    if (!cd_wanted(0) && !cd_wanted(1)) return;
     struct cd_box b;
     int in = g_cd_in > 0 && live_state(gCD, N_LINES(gCD)) == 1 && !phys_rw(g_base + CD_BOX, &b, sizeof b, 0);
     for (int k = 0; k < 2; k++) {
@@ -93,6 +98,7 @@ static void cd_tick(void) {
     cd_rows();
     if (g_own_gone) return;
     cd_out();
+    if (g_own_gone) return;
     cd_check();
 }
 #endif

@@ -94,7 +94,8 @@ static void load_config(int n) {
     char b[256]; int seen[N_GROUPS] = {0}, lastnl = 1;
     while (fgets(b, sizeof b, f)) {
         size_t bl = strlen(b); lastnl = bl && b[bl - 1] == '\n';
-        const char *k; int v = 0, i = cfg_line(b, n, &v, &k);
+        const char *k, *eq = strchr(b, '='); int v = 0, i = cfg_line(b, n, &v, &k);
+        if (i >= 0 && cfg_ignored(GROUPS[i].name, eq + 1)) lg("config: '%s' is not from %d to %d percent: the game's own distance", GROUPS[i].name, CD_MIN, CD_MAX);
         if (i == -2 && !logged_dropped) lg("config: '%s' is not part of Leonida Enhanced: ignored", k);   /* once per payload run */
         if (i == -3) lg("config: unknown patch '%s'", k);
         if (i >= 0) { g_on[i] = v; seen[i] = 1; }

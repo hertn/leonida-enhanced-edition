@@ -62,7 +62,7 @@ own    | 0xE81B9E0 | 0xE81BA00   | Lock criminal profile  |          | state (pr
 own    | 0xE81BA00 | 0xE81BC00   | First person sights    |          | asm/sights.asm
 own    | 0xE81BC00 | 0xE81BC30   | First person sights    |          | state (sights.h struct si_box)
 own    | 0xE81BD00 | 0xE81BE80   | Camera distance        |          | asm/camera_distance.asm
-own    | 0xE81BE80 | 0xE81BEBC   | Camera distance        |          | state (camera_distance.h struct cd_box)
+own    | 0xE81BE80 | 0xE81BEC0   | Camera distance        |          | state (camera_distance.h struct cd_box)
 own    | 0xE81C000 | 0xE81C100   | ATM cash steps         |          | object hook asm/cash_alloc.asm (site 0xDD9A4D, 01.002.001: 0xF9A6E1)
 own    | 0xE81C100 | 0xE81C1B0   | ATM cash steps         |          | object hook state (cash.h struct ca_al)
 own    | 0xE81C200 | 0xE81C300   | Cash keypad            |          | asm/cash_keypad.asm (site 0xD17775, 01.002.001: 0xE8FEC5)

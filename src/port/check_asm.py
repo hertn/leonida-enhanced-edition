@@ -164,17 +164,19 @@ def check_profile_hold(header):
 
 
 def check_camera_distance(header):
-    """The site of Camera Distance leads to its cave, and the cave does the site's own instruction first; its only ways out go back behind it."""
+    """Both sites of Camera Distance lead to its cave, each to its own way in, where the site's own instruction comes first; one way out for each, back behind it."""
     lines = body(header, "gCD")
     if lines is None:
         return
-    (at, size, code), (site, taken, new) = ROW.findall(lines)
-    old = re.search(rf'\{{{site}, \d+, "([0-9a-f]+)"', lines)[1]
-    at, site, taken, code, new = int(at, 16), int(site, 16), int(taken), bytes.fromhex(code), bytes.fromhex(new)
+    (at, size, code), *sites = ROW.findall(lines)
+    at, code = int(at, 16), bytes.fromhex(code)
     to = lambda a, b: a + 5 + int.from_bytes(b[1:5], "little", signed=True)
-    outs = [i for i in range(len(code) - 4) if code[i] == 0xE9 and to(at + i, code[i:]) == site + taken]
-    if to(site, new) != at or taken != 5 or code[:taken].hex() != old or len(outs) != 1:
-        raise SystemExit("gCD: the jump there or back does not lead where it should, or the game's own instruction is not the first one")
+    for (site, taken, new), way, length in zip(sites, (0, 0x150), (5, 8), strict=True):
+        old = re.search(rf'\{{{site}, \d+, "([0-9a-f]+)"', lines)[1]
+        site, taken, new = int(site, 16), int(taken), bytes.fromhex(new)
+        outs = [i for i in range(len(code) - 4) if code[i] == 0xE9 and to(at + i, code[i:]) == site + taken]
+        if to(site, new) != at + way or taken != length or code[way:way + taken].hex() != old or len(outs) != 1:
+            raise SystemExit("gCD: a jump there or back does not lead where it should, or the game's own instruction is not the first one")
 
 
 def check_markers(header):
@@ -187,7 +189,7 @@ def check_markers(header):
 
 # Ways into a group's code that are not at the start of one of its lines. None: checked one by one, in check_freecam and check_linked.
 ENTRIES = {"gFC": None, "gNC": None, "gBG": None, "gBP": None, "gW21": (0x26,), "gW32": (0x26,), "gV": (0x0A, 0x1E, 0x51),
-           "gMR": (0x80, 0xC0, 0x150), "gSTK": (0x30,), "gHZ1": (0x29,), "gRP": (0x18, 0x70), "gRL": (0x40,), "gLH": (0x170,), "gPRN": (0x10, 0x170, 0x180, 0x190)}
+           "gMR": (0x80, 0xC0, 0x150), "gSTK": (0x30,), "gHZ1": (0x29,), "gRP": (0x18, 0x70), "gRL": (0x40,), "gLH": (0x170,), "gPRN": (0x10, 0x170, 0x180, 0x190), "gCD": (0x150,)}
 
 
 def check_sites(folder, header):

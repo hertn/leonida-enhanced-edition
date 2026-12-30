@@ -55,7 +55,7 @@ int main(void) {
     assert(!strcmp(taken("Unlock hidden settings=1\n60 FPS=0\n"), "Unlock hidden settings=1\n60 FPS=0\n") && !logged[0]);
     assert(!strcmp(taken("60 FPS=0\n# Unlock hidden settings=0\n"), "60 FPS=0\n# Unlock hidden settings=0\n") && !logged[0]);
 
-    assert(strstr(tabs_off(), "Unlock hidden settings=1 in settings.txt"));   /* 0 in the file, not in the game */
+    assert(strstr(tabs_off(), "Unlock hidden settings=1 in /data/leonida-ee/settings.txt brings them back from the next start"));   /* 0 in the file, not in the game */
     g_on[tab] = 1; assert(!*tabs_off());                    /* Custom radio, a safe start or this game's start put them on */
     g_cfg[tab] = 1; assert(!*tabs_off());                   /* on */
     g_on[tab] = 0; assert(!*tabs_off());                    /* switched on since: from the next start, which has its own message */

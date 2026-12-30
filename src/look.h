@@ -418,7 +418,7 @@ static void look_end(void) {                                   /* how it ended c
 static void look_settings(const int *on, const char *what, int want) {
     char b[220]; size_t n = 0; int count = 0;
     for (int i = 0; i < N_GROUPS; i++) {
-        if (on[i] != want) continue;
+        if (!!on[i] != want) continue;                         /* the camera's distances are percentages */
         const char *name = GROUPS[i].name;
         if (n && n + strlen(name) + 3 > sizeof b) { lg("%s: %s", what, b); n = 0; }
         n += (size_t)snprintf(b + n, sizeof b - n, "%s%s", n ? ", " : "", name);

@@ -1,6 +1,6 @@
 # Leonida and other mods
 
-For authors of GTA VI mods on the PS5: what Leonida 3.4.0-cam1 uses in the game, so that your mod can run beside it.
+For authors of GTA VI mods on the PS5: what Leonida 3.4.0-cam2 uses in the game, so that your mod can run beside it.
 Looking for one address? Search this page for it, the full lists are at the end.
 
 Need a place that is in use here? Open an issue, Leonida can often move.
@@ -78,7 +78,7 @@ An option changes its places only while it is on. Some go in and out while you p
 | Third and First Person FOV | **yes** | `0x979C75`, `0x97C0AB`, `0x97C1A0`, `0x173A35C` | `0xA78625`, `0xA7A35B`, `0xA7A44C`, `0x196C03C` |
 | First Person |  | `0x4A84D03` | `0x4BBE045` |
 | First Person Sights |  | `0xC4FBD4` | `0x1086726` |
-| Camera Distance, Vehicle Camera Distance |  | `0x111AF6D` | `0xF26E9D` |
+| Camera Distance, Vehicle Camera Distance |  | `0x111AF6D`, `0x111B047` | `0xF26E9D`, `0xF26F77` |
 | Gyro Aim |  | `0x8389FC2` | `0x8412402` |
 | No Camera Shake |  | `0xCAACC0`, `0x452B081`, `0x452B6F4` | `0xEC6C40`, `0x467BFA1`, `0x467C614` |
 | Ultrawide |  | `0x97C05C`, `0x173A35C` | `0xA7A30C`, `0x196C03C` |
@@ -436,6 +436,7 @@ address     n  the game                                    Leonida              
 0xFA75D2    5  e8b95dc0ff                                  e8295a870d                                  Prone
 0xFA7620    5  e8cb370000                                  e8db5d870d                                  Prone
 0x111AF6D   5  c5f8594310                                  e98e0d700d                                  Camera Distance, Vehicle Camera Distance
+0x111B047   8  c5f8298d60ffffff                            e9040e700d909090                            Camera Distance, Vehicle Camera Distance
 0x118538E   7  4c8ba548efffff                              e96dcc670d9090                              Custom Radio
 0x1185B85  12  488b44d740488b9068030000                    e976c6670d90909090909090                    Custom Radio
 0x14C0E60   8  c5fa1005f06f1f0c                            e99ba3350d909090                            No Yellow Tint
@@ -622,6 +623,7 @@ address     n  the game                                    Leonida              
 0xE8FEC5    5  e8d6806d01                                  e836c3980d                                  Cash Keypad
 0xEC6C40    4  c5f057c9                                    c3909090                                    No Camera Shake
 0xF26E9D    5  c5f8594310                                  e95e4e8f0d                                  Camera Distance, Vehicle Camera Distance
+0xF26F77    8  c5f8298d60ffffff                            e9d44e8f0d909090                            Camera Distance, Vehicle Camera Distance
 0xF9A6E1    5  e87a040000                                  e81a19880d                                  Cash Steps
 0x101F632   5  e8f9fbbeff                                  e8d9d97f0d                                  Prone
 0x1071014   4  3866070d                                    c05bc208                                    PS5 Pro Preset 1 (PSSR), PS5 Pro Preset 2 (TAA)
