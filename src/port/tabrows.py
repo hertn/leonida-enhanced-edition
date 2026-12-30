@@ -102,7 +102,7 @@ DROPPED = {0x4EFABB6A, 0xDB978DFC, 0x3D69EFD6, 0x10F5829C, 0x0FDCBE8C, 0x57A7FFE
 MARKERS = 60                      # More Map Markers: the same number as in the versions' gMK (check_asm.py), 60 at most: the room in the game's list
 NEXT = " Applies from the next game start."
 # The new rows: (slot, key, title, description, section, row priority, max or 0 for on/off). The slot numbers the
-# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 73 to 127. The section says which tab. Order inside a section: priority, high first.
+# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. Free: 70 and 73 to 127. The section says which tab. Order inside a section: priority, high first.
 ROWS = [
     (23, "vip_frame_rate", "Frame Rate",
      "0 = 30 FPS (the game), 1 = 60 FPS, 2 = 40 FPS (needs 120 Hz). Without a PS5 Pro, 40 FPS only holds at 1080p." + NEXT, "performance", 0x3E9, 2),
@@ -134,10 +134,10 @@ ROWS = [
      "0 = Off: the game's own view. 1-74 widens or narrows it: 14 = 100 %, each step 5 % "
      "(35 % to 400 %). The value is also saved in fov.txt. Not used while Ultrawide is on.", "camera", 0x3E3, 74),
     (71, "vip_camera_distance", "Camera Distance",
-     "How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. Near, medium and far still "
-     "work. Not while a weapon is up, in first person or in Freecam.", "camera", 0x3DF, 200),
+     "How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. Walls still bring "
+     "it closer. Not while a weapon is up, in first person or in Freecam.", "camera", 0x3DF, 200),
     (72, "vip_vehicle_camera_distance", "Vehicle Camera Distance",
-     "The same in vehicles, in percent of the game's own distance: 70 to 200, 100 = the game's own. Near, medium and far still work. Not while a "
+     "The same in vehicles, in percent of the game's own distance: 70 to 200, 100 = the game's own. Not while a "
      "weapon is up, in first person or in Freecam.", "camera", 0x3DE, 200),
     (29, "vip_first_person", "First Person",
      "R3 + D-pad Right switches between first and third person." + NEXT, "camera", 0x3E2, 0),
@@ -198,9 +198,6 @@ ROWS = [
     (68, "vip_no_rubber_banding", "No Rubber Banding",
      "In a race, opponents behind you get no help to catch up, and those ahead of you no longer slow down to wait. They drive as fast as their "
      "cars can go. In some races of the story too. Works during a race.", "rules", 0x3DF, 0),
-    (70, "vip_bike_bag_clothes", "Clothes at Motorcycle Bags",
-     "Change clothes at the bags of a motorcycle, as at a car's trunk: open them, then turn the page with the same button. "
-     "The outfits there are the ones you marked for the trunk at a wardrobe. Only motorcycles with bags, such as the Sovereign 107.", "rules", 0x3DE, 0),
     (48, "vip_jason_look", "Jason's Look",
      "0 = Off, 1 = Cal, 2 = Brian, 3 = Kent Paul, 4 = Raul, 5 = Donnie, 6 = Dre'Quan, 7 = Boobie, 8 = Skunk Ape, 9 = Kirk. "
      "Gives Jason that face, hair, beard, skin, build, height and walk. Kent Paul, Kirk: Jason's walk. Seen after a load. Not in your save.", "looks", 0x3E1, 9),
@@ -279,7 +276,7 @@ NEEDS = {
     "vip_frame_rate": "g0 g40", "vip_120hz": "gHZ", "vip_vrr_low_fps": "gHZ", "vip_resolution": "g1 g720", "vip_pro_preset": "gPS gPT",
     "vip_pssr_exposure": "gPAE",
     "vip_weather": "HAS_WORLD gWR", "vip_time_of_day": "HAS_WORLD gWR", "vip_weather_fix": "HAS_WORLD",
-    "vip_rain_fix": "HAS_WORLD", "vip_no_workout": "HAS_WORLD", "vip_bike_bag_clothes": "HAS_WORLD", "vip_no_rubber_banding": "HAS_WORLD", "vip_jason_look": "HAS_WORLD", "vip_lucia_look": "HAS_WORLD", "vip_jason_hair": "HAS_WORLD", "vip_jason_beard": "HAS_WORLD", "vip_lucia_hair": "HAS_WORLD", "vip_water_sun": "HAS_WORLD",
+    "vip_rain_fix": "HAS_WORLD", "vip_no_workout": "HAS_WORLD", "vip_no_rubber_banding": "HAS_WORLD", "vip_jason_look": "HAS_WORLD", "vip_lucia_look": "HAS_WORLD", "vip_jason_hair": "HAS_WORLD", "vip_jason_beard": "HAS_WORLD", "vip_lucia_hair": "HAS_WORLD", "vip_water_sun": "HAS_WORLD",
     "vip_no_criminal_profile": "gNCP", "vip_lock_criminal_profile": "gPH", "vip_no_relationship_loss": "gRL", "vip_more_map_markers": "gMK", "vip_atm_steps": "HAS_CASH gCA", "vip_cash_keypad": "HAS_CASH gCAK",
     "vip_no_clothing": "HAS_CLOTHES gNC", "vip_au_items": "gUC", "vip_gore_bodies": "gGD", "vip_dismemberment": "gDM", "vip_explosion_gore": "gEXD",
     "vip_smooth_steering": "gSS",

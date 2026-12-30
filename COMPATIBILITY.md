@@ -1,6 +1,6 @@
 # Leonida and other mods
 
-For authors of GTA VI mods on the PS5: what Leonida 3.4.0-rc3 uses in the game, so that your mod can run beside it.
+For authors of GTA VI mods on the PS5: what Leonida 3.4.0 uses in the game, so that your mod can run beside it.
 Looking for one address? Search this page for it, the full lists are at the end.
 
 Need a place that is in use here? Open an issue, Leonida can often move.
@@ -113,7 +113,6 @@ An option changes its places only while it is on. Some go in and out while you p
 
 - Field of view: the hooks are there with both rows at 0 too. `FOV=0` in `settings.txt` leaves them out.
 - Rain Fix (on by default), No Workout, No Rubber Banding, Water Sun Fix and VRR Low FPS change data only, see [below](#data-of-the-game).
-- Clothes at Motorcycle Bags changes a script of the game in memory, see [further below](#scripts-of-the-game).
 - Water Sun Fix changes four of the game's water shaders in the memory of the graphics chip. It finds them by their bytes.
 - Close Game Fix is off by default on 01.003.001.
 
@@ -196,19 +195,6 @@ These are written while the option is on. Reading them is always fine.
 <!-- end -->
 
 Most of these are pointers to a list or a table, and what Leonida changes is in there. Time of Day sets the clock with the game's own function.
-
-## Scripts of the game
-
-Code of a script as it lies in memory while the game runs, not in the eboot: the script can be loaded anew at another address at any time.
-The places are offsets from the start of the script's code. Leonida compares 55 bytes around the place before it writes, and leaves it alone when they
-differ. Your mod can change other places of the same script.
-
-<!-- made by compat_page.py: scripts -->
-| Script | Option | 01.003.001 | 01.002.001 | Bytes |
-| --- | --- | --- | --- | --- |
-| `gamemodes` (`0x17CA1D94`) | Clothes at Motorcycle Bags | `0x26E315` of `0x2EEE89` | `0x26DF8C` of `0x2EDE2D` | `1a90` becomes `5714` |
-| Pointer to the table of loaded scripts | only read | `0xAAC77A0` | `0xAB70CD0` |  |
-<!-- end -->
 
 ## Settings menu, buttons, ports, files
 
@@ -312,7 +298,6 @@ Files there: `clothes.txt`, `colorfilter.txt`, `dismemberment.txt`, `fov.txt`, `
 67  0xE80F30C  vip_vrr_low_fps
 68  0xE80F310  vip_no_rubber_banding
 69  0xE80F314  vip_lock_criminal_profile
-70  0xE80F318  vip_bike_bag_clothes
 71  0xE80F31C  vip_camera_distance
 72  0xE80F320  vip_vehicle_camera_distance
 ```

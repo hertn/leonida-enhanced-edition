@@ -26,10 +26,6 @@ static void rain_tick(void) {}
 static void wf_tick(void) {}
 static void gym_new_game(void) {}
 static void gym_tick(void) {}
-static void bag_new_game(void) {}
-static void bag_tick(void) {}
-static int bgr_get(void) { return -1; }
-static int bgr_set(int v) { (void)v; return -1; }
 static int gmr_get(void) { return -1; }
 static int gmr_set(int v) { (void)v; return -1; }
 static void race_new_game(void) {}

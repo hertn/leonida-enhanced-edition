@@ -7,13 +7,13 @@ the game's settings. Focused on fixes and quality of life.
 **For GTA VI versions 01.003.001 and 01.002.001.** Leonida checks the game first: on any other version, or
 when another mod changed the code it checks, it changes nothing and says so in a notification.
 
-- **01.003.001:** tested on `PPSA38500` and `PPSA01547`. What is new in 3.3.0 was tested on `PPSA01547` only. `PPSA29660` is not tested.
+- **01.003.001:** tested on `PPSA38500` and `PPSA01547`. What is new in 3.3.0 and 3.4.0 was tested on `PPSA01547` only. `PPSA29660` is not tested.
 - **01.002.001:** tested on `PPSA38500` too, and a user played a test build on it for about 4 hours, on a PS5 Pro with
   firmware 14.00. See [GTA VI 01.002.001](#gta-vi-01002001).
 
 **PS5 Pro:** users confirmed that Leonida works on a PS5 Pro with GTA VI 01.003.001, on firmware 13.60 and 14.42.
 
-**Firmware:** tested on 13.00. Users confirmed 11.20, 13.60, 14.00, 14.23 and 14.42, and with a test build 11.60. Leonida is also made for
+**Firmware:** tested on 13.00. Users confirmed 5.02, 11.20, 13.60, 14.00, 14.23 and 14.42, and with a test build 11.60. Leonida is also made for
 14.10 to 14.22 and 14.40, not tested yet. If something is wrong there, please open an issue and add the log. On any other firmware
 above 14.23 it does not start, and no message comes.
 
@@ -118,8 +118,8 @@ The rows are in the order of the two tabs. A row switches live unless it says "f
 | First Person | off | R3 + D-pad Right switches first and third person. From the next game start. | Yes |
 | First Person Sights | off | In first person the game remembers whether you aimed down the sights: press R3 once while you aim, and every L2 after that uses the sights until you press R3 again. On foot only. Works with red dots too, scopes stay as they are. | Yes |
 | First Person FOV | 0 | The same steps as Third Person FOV, on top of the game's own setting. | Not yet |
-| Camera Distance | 100 | How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. It works on top of the view button's near, medium and far, and the camera still comes closer at walls. It does not count while a weapon is up, in first person and in Freecam. | Not yet |
-| Vehicle Camera Distance | 100 | The same for vehicles. Boats and aircraft should follow it too, that is not tried yet. | Not yet |
+| Camera Distance | 100 | How far the camera stands behind you on foot, in percent of the game's own distance: 70 to 200, 100 = the game's own. The camera still comes closer at walls. It does not count while a weapon is up, in first person and in Freecam. | Yes |
+| Vehicle Camera Distance | 100 | The same for vehicles. Boats and aircraft should follow it too, that is not tried yet. | Yes (a car) |
 | Gyro Aim and its six rows | off | Hold L2 on foot and turn the controller to aim. The rows below it set third and first person, speed and direction. | Partly |
 | No Camera Shake | off | No shaking when shooting, from explosions and while driving fast. | Yes |
 | **Screen** | | | |
@@ -174,18 +174,17 @@ Limits of Menu Music on 2 (radio):
 | Lucia's Hair (experimental) | 0 | 1 = her own, 2 = Mandy, 3 = Vicki, 4 = Andrea, 5 = Roxy, 6 = Bae-Luxe: only the hair, in its own color. 0 = as Lucia's Look says. | Yes |
 | **Action** | | | |
 | Freecam | off | R3 + D-pad Left: a free camera. The right stick follows the game's own setting Inverted Controls: Look. | Yes |
-| Prone | off | Press the crouch button of your control scheme twice (Circle, or L3 with Classic) on foot to lie down and crawl. One press of crouch or Jump gets you up to a crouch, two presses of crouch to your feet. You can aim and shoot a pistol or a machine pistol while lying; let go of aim before you get up. With every other weapon, such as rifles and the Vom Feuer VF5 SMG, and with a scope, aiming or shooting gets you up to a crouch. Not in first person: you cannot lie down in it, and switching it on while you lie gets you up to a crouch. It works only where you can crouch. | Yes (not yet: two presses while lying, new way up) |
+| Prone | off | Press the crouch button of your control scheme twice (Circle, or L3 with Classic) on foot to lie down and crawl. One press of crouch or Jump gets you up to a crouch, two presses of crouch to your feet. You can aim and shoot a pistol or a machine pistol while lying; let go of aim before you get up. With every other weapon, such as rifles and the Vom Feuer VF5 SMG, and with a scope, aiming or shooting gets you up to a crouch. Not in first person: you cannot lie down in it, and switching it on while you lie gets you up to a crouch. It works only where you can crouch. | Yes |
 | **Gore** | | | |
 | Gore Dead Bodies | off | Limbs can still be shot off long after someone died. The game stops that after 10 seconds. | Yes |
 | Dismemberment | 0 | Chance in percent that a bullet takes a limb or the head off. 0 = the game's own chance, 100 = every hit. | Yes (at 100) |
 | Explosion Dismemberment | off | An explosion close to someone takes arms, legs and the head off. | Not yet |
 | **Rules** | | | |
 | No Criminal Profile | off | Crimes no longer push your criminal profile below zero. A bad reputation is set back to zero when a save loads, and the next save keeps that for good. A good one can still drop to zero. From the next game start. | Yes |
-| Lock Criminal Profile | off | Your criminal profile stays where it is, for Jason and for Lucia: crimes no longer lower it, good deeds and time no longer raise it. The story can still set it, and a save you load brings its own. What needs a better or a worse profile waits until you switch this off. The stages below the worst profile still wear off after a while. The game may still show its notice for a crime. Works at once. With No Criminal Profile on as well, it stays where it is and never goes below zero. | Not yet |
+| Lock Criminal Profile | off | Your criminal profile stays where it is, for Jason and for Lucia: crimes no longer lower it, good deeds and time no longer raise it. The story can still set it, and a save you load brings its own. What needs a better or a worse profile waits until you switch this off. The stages below the worst profile still wear off after a while. The game may still show its notice for a crime. Works at once. With No Criminal Profile on as well, it stays where it is and never goes below zero. | Yes (crimes) |
 | No Relationship Loss | off | Losses no longer lower the relationship of Jason and Lucia. The story and the game's own limits still can. The game still shows its broken heart when a loss is held back. | Yes |
 | No Workout | off | Jason and Lucia no longer lose strength and cardio when they skip the gym. Training still counts, and what they have lost already does not come back. If you take Leonida away while this is on, your save keeps the pause until the next training, for a year of game time at most. | Yes |
 | No Rubber Banding | off | In a race, opponents behind you get no help to catch up, and those ahead of you no longer slow down to wait: a race can get harder too. They drive as fast as their cars can go. When all your opponents are through and you still drive, you usually have 60 seconds to finish: that is the game's own rule, but it comes up more often when nobody waits. Works during a race, for free races and some races of the story. The others have their own rules and stay as they are, and so do chases. Nothing of it is in your save. | Yes (free races; story races not yet) |
-| Clothes at Motorcycle Bags | off | Change clothes at the bags of a motorcycle, as at a car's trunk: open them, then turn the page with the same button. The outfits there are the ones you marked for the trunk at a wardrobe, the same as in your car. Only for motorcycles with bags, such as the Sovereign 107. Nothing of it is in your save but the clothes you put on. | Not yet |
 | Uncensored | off | Only for the AU/NZ copy of the game (`PPSA38500`): brings back the three items it hides, for Jason and Lucia: Coke Baggie, Vitality Manifestick and Pure Manifestick. A Coke Baggie has the game's own effect: it fills your stamina, which then drains half as fast for 30 seconds, and it costs a quarter of your full health. It uses the animation of the smelling salts, because its own is not in this copy. Basic Beach and The Lock Box sell both Manifesticks for $5 each. What they do is [below](#manifesticks). The pictures of all three are Leonida's own. Applies from the next start of the game. Loading a save while it is not on removes the ones you have, also without Leonida. Its row in the menu shows in the AU/NZ copy only. | Yes |
 | **Money and Map** | | | |
 | Cash Steps | off | Fixed amount steps with D-pad Left / Right, L1 / R1 and L2 / R2: $1, $100 and $1,000 at an ATM, $100, $1,000 and $10,000 in BuckMe. | Yes |
@@ -299,6 +298,3 @@ Thanks to everyone who contributed to Leonida Enhanced Edition. Third-party code
 
 The idea for No Rubber Banding comes from [Honest Races](https://github.com/utachiwana/gta6-honest-races) by utachiwana, a mod for the PC. Its notes on how the game
 keeps a race close were a great help.
-
-How to find a loaded script of the game, for Clothes at Motorcycle Bags, was learned from
-[anywhere-loadout](https://github.com/bemfavivaEC807E52/gtavi-ps5-qol-payloads) by bemfavivaEC807E52.
