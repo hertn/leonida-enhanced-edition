@@ -6,7 +6,8 @@
    They stay themselves for the story and in a save, which holds piece numbers only. The skin of the body comes along: the
    skin tone, and its pictures where the lead's own do not fit the face. The tone is one name for the whole person, in an entry that any
    piece worn may have. Their own lower body has an entry with the skin's class that three more of their pieces have as well: that one is made the
-   tone. The class itself stays theirs: it picks variants of clothes, not the color. The build comes along too (looks_body.h), and the walk (looks_walk.h).
+   tone. The class itself stays theirs: it picks variants of clothes, not the color. The build comes along too (looks_body.h), and the walk (looks_walk.h);
+   the layers of the skin that the pieces here have no room for are in looks_skin.h.
    Lucia has two head pieces with the same head, one for a set of clothes of its own. Jason's second one is left out, because another person has it
    too. His brows and lashes are shared with a few people, who change with him.
    Most of these records are not worn themselves: a piece is worn that is based on them. What such a piece leaves empty the game takes from the base,
@@ -19,9 +20,10 @@
 
 /* Where a number is: a field of one of the record's states (key = offset), the same in a worn piece, where 0 = not filled yet: the base's number goes
    for it, and the game puts it there itself. Or a picture named in that state, the value of one of the record's entries
-   (a file, a class, a colour; state = which of its values, and it is the last), FACE_RECORD = a field of the record itself, or FACE_OWN = a field that leads to a place in our own memory, value and key of the entry for the skin tone, or of that for a tattoo.
+   (a file, a class, a colour; state = which of its values, and it is the last), FACE_RECORD = a field of the record itself, or FACE_OWN = a field that leads to a place in our own memory, value and key of the entry for the skin tone, or of that for a tattoo,
+   or FACE_BASE = the number of the record this one is based on.
    n = which one of the FACE_NUMBERS stands there. */
-enum { FACE_FIELD, FACE_WORN, FACE_PICTURE, FACE_RECORD, FACE_OWN, FACE_VALUE, FACE_TONE, FACE_TONE_KEY, FACE_TATTOO, FACE_TATTOO_KEY };
+enum { FACE_FIELD, FACE_WORN, FACE_PICTURE, FACE_RECORD, FACE_OWN, FACE_VALUE, FACE_TONE, FACE_TONE_KEY, FACE_TATTOO, FACE_TATTOO_KEY, FACE_BASE };
 struct face_place { const char *what; int piece, kind, state; uint32_t key; int n; };
 #define HEAD_PLACES(which, piece) \
     { which "head skin", piece, FACE_FIELD, 0, 0x10, 0 }, { which "head relief", piece, FACE_FIELD, 0, 0x18, 1 }, \
@@ -37,7 +39,7 @@ struct face_place { const char *what; int piece, kind, state; uint32_t key; int 
 /* the colours by name that only Jason's pieces have: laid over the picture of the left and the right eye, of the hair on chest and arms, and of the brows */
 #define COLOUR_PLACES(eyes, arms, legs, brows) \
     { "left eye colour", eyes, FACE_VALUE, 0, 0xC5984846u, 18 }, { "right eye colour", eyes, FACE_VALUE, 0, 0x60A7EC66u, 19 }, \
-    { "arm hair colour", arms, FACE_VALUE, 1, 0xB28C2B3Fu, 20 }, { "leg hair colour", legs, FACE_VALUE, 1, 0xB28C2B3Fu, 20 }, { "brow colour", brows, FACE_VALUE, 1, 0xB28C2B3Fu, 21 }
+    { "arm hair colour", arms, FACE_VALUE, 1, 0xB28C2B3Fu, 20 }, { "leg hair colour", legs, FACE_VALUE, 1, 0xB28C2B3Fu, 41 }, { "brow colour", brows, FACE_VALUE, 1, 0xB28C2B3Fu, 21 }
 /* the hair under his clothes, see JASON_FUR; what is not here is the same for all */
 #define FUR_PLACES(piece, worn) \
     { "fur", piece, FACE_FIELD, 0, 0x08, 22 }, { "fur under clothes", piece, FACE_FIELD, 1, 0x08, 23 }, { "fur's picture", piece, FACE_FIELD, 1, 0x10, 24 }, \
@@ -51,31 +53,39 @@ struct face_place { const char *what; int piece, kind, state; uint32_t key; int 
     { "chest hair", chest, FACE_FIELD, 0, 0x08, 30 }, { "first tattoo", one, FACE_VALUE, 0, TATTOO_KEY, 31 }, { "second tattoo", two, FACE_VALUE, 0, TATTOO_KEY, 32 }, \
     { "first mark on the skin", mark, FACE_VALUE, 0, MARK_KEY, 33 }, { "second mark on the skin", other, FACE_VALUE, 0, MARK_KEY, 34 }, { "third mark on the skin", third, FACE_VALUE, 0, MARK_KEY, 35 }, { "fourth mark on the skin", fourth, FACE_VALUE, 0, MARK_KEY, 40 }
 #define TATTOO_PLACES(what, piece, n) { what " tattoos", piece, FACE_TATTOO, 0, 0, n }, { "key of the " what " tattoos", piece, FACE_TATTOO_KEY, 0, 0, 20 }
+/* a mark on the skin that stands in a record many people wear: the lead's own piece gets another base */
+#define MARK_BASE(what, piece, n) { what " mark by its base", piece, FACE_BASE, 0, 0, n }
+#define RELIEF_PLACE(what, piece, n) { what, piece, FACE_FIELD, 0, 0x18, n }
+#define LUCIA_MARK(what, piece, n) { what " mark on the skin", piece, FACE_VALUE, 0, MARK_KEY, n }
 /* What goes along with the face comes last in each list (JASON_ALONG, LUCIA_ALONG: how many), the key of the tone at the very end: face_put goes by it. */
 #define TONE_PLACES(piece) { "skin tone", piece, FACE_TONE, 0, 0, 12 }, { "key of the skin tone", piece, FACE_TONE_KEY, 0, 0, 13 }
 /* head, eyes, brows, lashes, lower body, second head; worn: head, second head, eyes; upper body, hands,
-   for Lucia the details of the lower body and the small upper part, for Jason the undressed one and the ones that name the colours of the arm hair and of the brows, the hair under his clothes, the colour of the hair on his legs, the hair on his chest, his two tattoos and three marks on his skin, the piece he wears of the hair under his clothes, a fourth mark */
+   for Lucia the details of the lower body and the small upper part, for Jason the undressed one and the ones that name the colours of the arm hair and of the brows, the hair under his clothes, the colour of the hair on his legs, the hair on his chest, his two tattoos and three marks on his skin, the piece he wears of the hair under his clothes, a fourth mark, the colour of his lashes (Brian, who wears the same piece, changes with him), and five pieces with a mark
+   that is in their base; for Lucia three marks (a few people share the third) and eight such pieces */
 static const uint32_t JASON_PIECES[] = { 0x39A585A5u, 0xCB3B9D2Cu, 0xF63C8256u, 0x1C25D5E8u, 0x25789079u, 0x90355D25u, 0xB9BAB173u, 0x6F26D753u, 0x7D49E472u, 0xBB795106u, 0xBDBFEF4Du, 0x0C3EF4A5u,
-    0x38C92BD2u, 0xE1E7FB6Du, 0x32FE9E34u, 0xB543C553u, 0x7222BF79u, 0x3E812ED3u, 0xFA76DF1Au, 0x76978833u, 0xDDAD5194u };
+    0x38C92BD2u, 0xE1E7FB6Du, 0x32FE9E34u, 0xB543C553u, 0x7222BF79u, 0x3E812ED3u, 0xFA76DF1Au, 0x76978833u, 0xDDAD5194u, 0x1AA4451Fu, 0x9B355F82u, 0xAF03009Bu, 0x97CEA2B6u, 0x0A10293Eu, 0xAF85056Du };
 static const uint32_t LUCIA_PIECES[] = { 0x202CC73Fu, 0xDDE93772u, 0xAACA11B0u, 0xD76E68C3u, 0x07D27AF3u, 0xB6693D58u, 0x144E6EE3u, 0xA4EE28A8u, 0x9B098D4Eu,
-    0x492EEE75u, 0x343C3D48u, 0x5BA5864Bu, 0xC4A50FF5u };
+    0x492EEE75u, 0x343C3D48u, 0x5BA5864Bu, 0xC4A50FF5u, 0x9DF06B83u, 0xCD68EA21u, 0x446B58A5u, 0x3556A951u, 0x6B138F66u, 0x311DCEE0u, 0x09EE558Bu, 0x20B0FCC8u, 0x568C336Au, 0x57A44E85u, 0xC59B1098u };
 static const struct face_place JASON_PLACES[] = {
     HEAD_PLACES("", 0), EYE_PLACES("", 0), EYE_PLACES(", left only", 1), EYE_PLACES(", right only", 2), SMALL_PLACES,
     WORN_EYES("", 5, 0), WORN_EYES(", left only", 5, 1), WORN_EYES(", right only", 5, 2),
     SKIN_PLACE("upper body", 6, 0, 14), SKIN_PLACE("lower body", 4, 0, 15), SKIN_PLACE("hands", 7, 0, 16),
-    SKIN_PLACE("undressed 1", 8, 0, 17), SKIN_PLACE("undressed 2", 8, 1, 17), COLOUR_PLACES(5, 9, 12, 10), FUR_PLACES(11, 19), BODY_PLACES(13, 14, 15, 16, 17, 18, 20), TONE_PLACES(4),
+    SKIN_PLACE("undressed 1", 8, 0, 17), SKIN_PLACE("undressed 2", 8, 1, 17), COLOUR_PLACES(5, 9, 12, 10), FUR_PLACES(11, 19), BODY_PLACES(13, 14, 15, 16, 17, 18, 20),
+    { "lash colour", 21, FACE_VALUE, 1, 0xB28C2B3Fu, 42 }, MARK_BASE("fifth", 22, 43), MARK_BASE("sixth", 23, 44), MARK_BASE("seventh", 24, 45), MARK_BASE("eighth", 25, 46), MARK_BASE("ninth", 26, 47), MARK_BASE("tenth", 14, 48), MARK_BASE("eleventh", 15, 49), TONE_PLACES(4),
 };
 static const struct face_place LUCIA_PLACES[] = {
     HEAD_PLACES("", 0), EYE_PLACES("", 0), SMALL_PLACES, HEAD_PLACES("second ", 5),
     WORN_HEAD("", 6), WORN_HEAD("second ", 7), WORN_EYES("", 8, 0),
     SKIN_PLACE("upper body", 9, 0, 14), SKIN_PLACE("lower body", 4, 0, 15), SKIN_PLACE("hands", 10, 0, 16),
     SKIN_PLACE("detail 1", 11, 0, 15), SKIN_PLACE("detail 2", 11, 1, 15), SKIN_PLACE("detail 3", 11, 2, 15), SKIN_PLACE("detail 4", 11, 3, 15),
-    SKIN_PLACE("small part", 12, 0, 17), TATTOO_PLACES("upper", 9, 18), TATTOO_PLACES("leg", 4, 19), TONE_PLACES(4),
+    SKIN_PLACE("small part", 12, 0, 17), TATTOO_PLACES("upper", 9, 18), TATTOO_PLACES("leg", 4, 19),
+    RELIEF_PLACE("upper relief", 9, 21), RELIEF_PLACE("lower relief", 4, 22), LUCIA_MARK("first", 13, 23), LUCIA_MARK("second", 14, 24), LUCIA_MARK("third", 15, 25),
+    MARK_BASE("fourth", 16, 26), MARK_BASE("fifth", 17, 27), MARK_BASE("sixth", 18, 28), MARK_BASE("seventh", 19, 29), MARK_BASE("eighth", 20, 30), MARK_BASE("ninth", 21, 31), MARK_BASE("tenth", 22, 32), MARK_BASE("eleventh", 23, 33), TONE_PLACES(4),
 };
-#define JASON_ALONG 40
-#define LUCIA_ALONG 20
-#define FACE_PIECES 21
-#define FACE_PLACES 56                     /* the most there are */
+#define JASON_ALONG 48
+#define LUCIA_ALONG 33
+#define FACE_PIECES 27
+#define FACE_PLACES 64                     /* the most there are */
 #define FACE_PLAY_S 10                     /* so long in the game the records have to be there: from then on it is said when they are not */
 #define FACE_BLOCK_S 60                    /* and so long an own memory block that an earlier run of Leonida made can take to be found */
 #define FACE_WHEN ", seen after a load"
@@ -105,9 +115,9 @@ static const struct face {
 };
 _Static_assert(FACE_N(LUCIA_PIECES) <= FACE_PIECES && FACE_N(LUCIA_PLACES) <= FACE_PLACES && FACE_N(JASON_PLACES) <= FACE_PLACES, "faces.h: more places than there is room for");
 struct face_seen { int set; uint64_t at[FACE_PLACES], now[FACE_PLACES]; };   /* whose numbers stand there (sets = of more than one), where, and the numbers */
-/* this game: the look off and nothing of ours in the face; the same for the hair, the body and the walk; the look whose face went in; a fault was said, one of the hair, of the body, of
-   the walk; bad looks at the face in a row, at the body, at the walk; the body is right, and looks at the face since then; the same for the walk; it waits, 2 = and that was said */
-static struct { int off, hair_off, body_off, walk_off, in, told, hair_told, body_told, walk_told, looks, body_looks, walk_looks, body_in, body_rest, walk_in, walk_rest, walk_waits; } g_face[FACE_PLAYERS];
+/* this game: the look off and nothing of ours in the face; the same for the hair, the body, the walk and the skin; the look whose face went in; a fault was said, one of the hair, of the body, of
+   the walk, of the skin; bad looks at the face in a row, at the body, at the walk, at the skin; the body is right, and looks at the face since then; the same for the walk and for the skin; it waits, 2 = and that was said */
+static struct { int off, hair_off, body_off, walk_off, skin_off, in, told, hair_told, body_told, walk_told, skin_told, looks, body_looks, walk_looks, skin_looks, body_in, body_rest, walk_in, walk_rest, skin_in, skin_rest, walk_waits; } g_face[FACE_PLAYERS];
 static char g_face_why[160];               /* why the last look found no known set */
 
 #include "looks_hair.h"
@@ -152,16 +162,19 @@ static uint64_t face_either(uint64_t record, uint32_t a, uint32_t b) {
     uint64_t x = face_entry(record, 0x18, a), y = face_entry(record, 0x18, b);
     return x && y ? 0 : x | y;
 }
+#define FACE_REFUSED (-2)
+#include "looks_skin.h"
 static uint64_t face_at(uint64_t record, const struct face_place *p) {
-    struct { uint32_t n, pad; uint64_t at; } names;
+    struct skin_entry names;
     uint64_t state, e = 0;
     uint32_t states = 0;
     if (p->kind == FACE_RECORD) return record + p->key;
+    if (p->kind == FACE_BASE) return record + 4;
     if (p->kind == FACE_VALUE) e = face_entry(record, 0x18, p->key);
     else if (p->kind == FACE_TONE || p->kind == FACE_TONE_KEY) e = face_either(record, SKIN_TONE, SKIN_CLASS);
     else if (p->kind == FACE_TATTOO || p->kind == FACE_TATTOO_KEY) e = face_either(record, TATTOO_KEY, PEDTYPE_KEY);
     if (p->kind == FACE_TONE_KEY || p->kind == FACE_TATTOO_KEY) return e;
-    if (p->kind == FACE_VALUE || p->kind == FACE_TONE || p->kind == FACE_TATTOO) return e && !phys_rw(e + 8, &names, sizeof names, 0) && names.n == (uint32_t)p->state + 1 ? names.at + 4 * (uint64_t)p->state : 0;
+    if (p->kind == FACE_VALUE || p->kind == FACE_TONE || p->kind == FACE_TATTOO) return e && !phys_rw(e + 8, &names, sizeof names, 0) && !skin_under(&names) && names.room == (uint32_t)p->state + 1 ? names.at + 4 * (uint64_t)p->state : 0;
     if (phys_rw(record + 0xC, &states, 4, 0) || states <= (uint32_t)p->state || states > 64 || face_ptr(record + 0x10, &state)) return 0;
     state += (uint64_t)p->state * 0xB8;
     if (p->kind != FACE_PICTURE) return state + p->key;
@@ -222,7 +235,6 @@ static int teeth_ready(const struct face *f, int set) {
     if (i == f->places) return 1;
     return g_own && !g_own_gone && !own_gone(g_pid) && !phys_rw(g_base + TOOTH_MASK, (void *)PARTS, sizeof PARTS, 1) && !phys_rw(g_base + TOOTH_MASK, back, sizeof back, 0) && !memcmp(back, PARTS, sizeof PARTS);
 }
-#define FACE_REFUSED (-2)
 /* A game that stands still can be ended all the same, and its page tables are somebody else's memory then: asked before the first and every 16th write. */
 static int face_gone(int n) { return n % 16 ? g_own_gone : own_gone(g_pid); }
 /* Gives Jason or Lucia the numbers of this set: 0 = they are there already, 1 = written, -1 = not (g_face_why), FACE_REFUSED = not this time: the numbers
@@ -280,6 +292,17 @@ static int body_check(int who, int fresh) {
     if (in && late && !g_face[who].body_told++) lg("%s's look: the body of %s not in: %s", FACES[who].who, FACES[who].set[in].name, g_body_why);
     return r >= 0 ? 1 : late ? -1 : 0;
 }
+/* The same for the layers of the skin and the tattoos (g_skin_why) */
+static int skin_check(int who, int fresh) {
+    int in = g_face[who].in;
+    if (g_face[who].skin_off && !in) return 1;
+    if (g_face[who].skin_in && !fresh && ++g_face[who].skin_rest % BODY_REST) return 1;
+    int r = skin_put(who, in), late = check_late(&g_face[who].skin_looks, (in ? r < 0 : r == -1) && g_play_s >= FACE_PLAY_S, 3);
+    g_face[who].skin_in = r >= 0;
+    if (!in) g_face[who].skin_off = r >= 0 || late;
+    if (in && late && !g_face[who].skin_told++) lg("%s's look: the skin of %s not in: %s", FACES[who].who, FACES[who].set[in].name, g_skin_why);
+    return r >= 0 ? 1 : late ? -1 : 0;
+}
 /* walk_put, and once in the log when it has to wait: that is no fault, it is tried with every look at the face. */
 static int walk_try(int who, int set) {
     int r = walk_put(who, set);
@@ -311,12 +334,13 @@ static int walk_check(int who, int fresh) {
 }
 static int face_set(int who, int v) {
     int set[LH_PARTS];
-    g_face[who].off = g_face[who].hair_off = g_face[who].body_off = g_face[who].walk_off = g_face[who].body_in = g_face[who].walk_in = g_face[who].told = g_face[who].hair_told = g_face[who].body_told = g_face[who].walk_told = 0;   /* face_tick does it later when the list is not there yet */
+    g_face[who].off = g_face[who].hair_off = g_face[who].body_off = g_face[who].walk_off = g_face[who].skin_off = g_face[who].body_in = g_face[who].walk_in = g_face[who].skin_in = g_face[who].told = g_face[who].hair_told = g_face[who].body_told = g_face[who].walk_told = g_face[who].skin_told = 0;   /* face_tick does it later when the list is not there yet */
     int r = face_put(&FACES[who], v, 1);                   /* a mix is mended only here, when the player switches: it could be another mod's */
     if (r >= 0 || !v) {                                    /* what does not go in face_check says */
         g_face[who].in = v;
         hair_wanted(who, set); hair_put(who, set);
         if (body_put(who, v) < 0 && !v && g_play_s) lg("%s's look: off, but the body was not changed: %s", FACES[who].who, g_body_why);
+        if (skin_put(who, v) < 0 && !v && g_play_s) lg("%s's look: off, but the skin was not changed: %s", FACES[who].who, g_skin_why);
         g_face[who].walk_waits = 0;
         int w = walk_try(who, v);
         if (w < 0 && w != WALK_LATER && !v && g_play_s) lg("%s's look: off, but the walk was not changed: %s", FACES[who].who, g_walk_why);
@@ -382,14 +406,16 @@ static void face_check(int who) {
     /* started again while the list is away: whose face is in is not known yet, so the hair an earlier run chose stays until it is */
     if (want && r < 0 && !g_face[who].in && !late && hair_chosen(who)) return;
     hair_wanted(who, set);
-    int hair = hair_check(who, set), body = r >= 0 || !want ? body_check(who, r > 0) : 0, walk = r >= 0 || !want ? walk_check(who, r > 0) : 0;
+    int hair = hair_check(who, set), body = r >= 0 || !want ? body_check(who, r > 0) : 0, walk = r >= 0 || !want ? walk_check(who, r > 0) : 0, skin = r >= 0 || !want ? skin_check(who, r > 0) : 0;
     if (!want) return;
+    const char *lacks = "body", *why = g_body_why;
+    if (body > 0 && skin < 1) { body = skin; lacks = "whole skin"; why = g_skin_why; }
     if (r >= 0) {
         const char *of = f->set[want].name;
         if (hair > 0 && body > 0 && walk < 0) check_value(f->cfg[want], CHECK_WRONG, "all %d numbers are those of %s, but not the walk: %s", f->places, of, g_walk_why);
         else if (hair > 0 && body > 0) check_value(f->cfg[want], walk ? CHECK_OK : CHECK_WAITS, "all %d numbers are those of %s%s%s; %s: %u pieces drawn", f->places, of, body_of(who, want) ? ", the body too" : "",
                                                   !walk ? ", not yet the walk" : walk_of(who, want) ? ", the walk too" : "", hair_text(who, set), hair_done());
-        else if (hair > 0) check_value(f->cfg[want], body ? CHECK_WRONG : CHECK_WAITS, "all %d numbers are those of %s, but not the body: %s", f->places, of, g_body_why);
+        else if (hair > 0) check_value(f->cfg[want], body ? CHECK_WRONG : CHECK_WAITS, "all %d numbers are those of %s, but not the %s: %s", f->places, of, lacks, why);
         else check_value(f->cfg[want], hair || !g_own_pending ? CHECK_WRONG : CHECK_WAITS, "all %d numbers are those of %s, but not the hair: %s", f->places, of, hair ? g_hair_why : "Leonida's memory block is not in the game");
         return;
     }
@@ -403,12 +429,12 @@ static void face_check(int who) {
 static int face_on(int who) { return face_get(who) > 0 || hair_get(who, LH_HAIR) > 1 || hair_get(who, LH_BEARD) > 1; }      /* a row brings something of somebody else */
 /* At the start: the hook is in the own block. Also with every row off while an earlier run's hook is in the game: it has to be found to take the hair out. */
 static int looks_need_block(void) { return face_on(FACE_OF_JASON) || face_on(FACE_OF_LUCIA) || live_state(gLH, N_LINES(gLH)) == 1; }
-/* One player a second, in turn: a look is 180 to 220 reads, every fourth one 130 to 160 more for the body and about 30 for the walk, and no button is looked at meanwhile. */
+/* One player a second, in turn: a look is about 290 to 330 reads, every fourth one 130 to 160 more for the body about 30 for the walk and about 30 for the skin, and no button is looked at meanwhile. */
 static void face_tick(void) {
     static int last;
     for (int k = 1; k <= FACE_PLAYERS; k++) {
         int who = (last + k) % FACE_PLAYERS;
-        if (g_face[who].off && g_face[who].hair_off && g_face[who].body_off && g_face[who].walk_off && !face_on(who)) continue;
+        if (g_face[who].off && g_face[who].hair_off && g_face[who].body_off && g_face[who].walk_off && g_face[who].skin_off && !face_on(who)) continue;
         last = who;
         face_check(who);
         return;

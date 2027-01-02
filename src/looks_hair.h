@@ -10,8 +10,8 @@
 #define LH_BOX   0xE81E200u
 #define LH_EACH  12                        /* slots for each of the two */
 struct lh_slot { uint64_t of[LH_PARTS][4]; uint32_t colour, skin[LH_PARTS], tint; };      /* model, picture, relief, material; the hair's colour; on the skin, and the beard's colour there */
-struct lh_box { uint16_t sel[FACE_PLAYERS][LH_PARTS]; uint32_t done, none; struct lh_slot slot[FACE_PLAYERS * LH_EACH]; };         /* asm/looks_hair.asm */
-_Static_assert(sizeof(struct lh_slot) == 0x50 && offsetof(struct lh_box, slot) == 0x10 && sizeof(struct lh_box) == 0x790, "layout of asm/looks_hair.asm");
+struct lh_box { uint16_t sel[FACE_PLAYERS][LH_PARTS]; uint32_t done, brows; struct lh_slot slot[FACE_PLAYERS * LH_EACH]; uint32_t dyed, none; };   /* asm/looks_hair.asm. brows: the colour of Lucia's, 0 = her own; dyed: a bit for each slot, from 1 on: the beard has the colour `tint` too */
+_Static_assert(sizeof(struct lh_slot) == 0x50 && offsetof(struct lh_box, slot) == 0x10 && offsetof(struct lh_box, dyed) == 0x790 && sizeof(struct lh_box) == 0x798, "layout of asm/looks_hair.asm");
 _Static_assert(FACE_N(JASON_SETS) - 1 <= LH_EACH && FACE_N(LUCIA_SETS) - 1 <= LH_EACH, "looks_hair.h: more faces than slots");
 
 static char g_hair_why[96];                /* why the last hair_put could not */
@@ -20,8 +20,10 @@ static int hair_same(uint32_t at, const void *want, size_t n) {      /* written,
     static uint8_t back[sizeof(struct lh_box)];
     return !own_gone(g_pid) && !phys_rw(g_base + LH_BOX + at, (void *)want, n, 1) && !phys_rw(g_base + LH_BOX + at, back, n, 0) && !memcmp(back, want, n);
 }
-static void hair_slots(struct lh_slot *slot) {
-    memset(slot, 0, sizeof(struct lh_slot) * FACE_PLAYERS * LH_EACH);
+static void hair_slots(struct lh_box *b) {
+    struct lh_slot *slot = b->slot;
+    memset(slot, 0, sizeof b->slot);
+    b->dyed = 0;
     for (int p = 0; p < FACE_PLAYERS; p++) for (int k = 1; k < FACES[p].sets; k++) {
         const uint64_t *v = FACES[p].set[k].v + FACE_HAIR;
         struct lh_slot *s = &slot[p * LH_EACH + k - 1];
@@ -30,6 +32,7 @@ static void hair_slots(struct lh_slot *slot) {
         s->skin[LH_HAIR] = (uint32_t)v[9];
         s->skin[LH_BEARD] = (uint32_t)v[10];
         s->tint = (uint32_t)v[11];
+        b->dyed |= (uint32_t)v[12] << (p * LH_EACH + k);
     }
 }
 static const char *hair_text(int who, const int set[LH_PARTS]) {
@@ -51,14 +54,16 @@ static int hair_put(int who, const int set[LH_PARTS]) {
         return hair_no("another mod or another Leonida version changed that part of the game") - 1;
     if (phys_rw(g_base + LH_BOX, &b, sizeof b, 0)) return hair_no("its memory could not be read");
     memset(&w, 0, sizeof w);
-    hair_slots(w.slot);
+    hair_slots(&w);
+    w.brows = (uint32_t)FACES[FACE_OF_LUCIA].set[g_face[FACE_OF_LUCIA].in].v[FACE_HAIR + 11];      /* of the look only, never with the hair alone */
     for (int p = 0; p < LH_PARTS; p++) sel[p] = set[p] ? (uint16_t)(who * LH_EACH + set[p]) : 0;
     if (sel[LH_HAIR] || sel[LH_BEARD]) {
-        if (memcmp(b.slot, w.slot, sizeof w.slot)) {
+        if (memcmp(b.slot, w.slot, sizeof w.slot + 4)) {      /* the slots and the word behind them */
             if (memcmp(b.sel, w.sel, sizeof w.sel) && !hair_same(0, w.sel, sizeof w.sel)) return hair_no("its memory could not be written");
             memset(b.sel, 0, sizeof b.sel);
-            if (!hair_same(offsetof(struct lh_box, slot), w.slot, sizeof w.slot)) return hair_no("its memory could not be written");
+            if (!hair_same(offsetof(struct lh_box, slot), w.slot, sizeof w.slot + 4)) return hair_no("its memory could not be written");
         }
+        if (b.brows != w.brows && !hair_same(offsetof(struct lh_box, brows), &w.brows, sizeof w.brows)) return hair_no("its memory could not be written");
         if (!st && live_write(gLH, N_LINES(gLH), 1)) return hair_no("the game's code could not be changed");
     }
     if (memcmp(b.sel[who], sel, sizeof sel)) {

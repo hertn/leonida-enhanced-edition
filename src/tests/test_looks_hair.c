@@ -22,7 +22,7 @@
 #define LUCIA 0x144E6EE3u
 struct piece { uint32_t number, a, form, kind, b, c; };
 struct slot { uint64_t hair[4], beard[4]; uint32_t colour, skin[2], tint; };
-struct box { struct { uint16_t hair, beard; } sel[2]; uint32_t done, none; struct slot slot[SLOTS]; };
+struct box { struct { uint16_t hair, beard; } sel[2]; uint32_t done, brows; struct slot slot[SLOTS]; uint32_t dyed, none; };
 
 static uint8_t *B; static uint64_t asked[2]; static int finds;
 static void *find(uint64_t list, uint64_t number) { assert(!((uintptr_t)__builtin_frame_address(0) & 15)); asked[0] = list; asked[1] = number; finds++; return (void *)0x1234; }
@@ -86,7 +86,7 @@ int main(void) {
     B = mmap(NULL, 0xE820000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0); assert(B != MAP_FAILED);
     for (int i = 0; i < 2; i++) { uint8_t *m = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); assert(m != MAP_FAILED && !mprotect(m + 0x3000, 0x1000, PROT_NONE)); g_edge[i] = m + 0x3000; }
     for (int i = 0; i < N_LINES(gLH); i++) put(gLH[i].rva, gLH[i].new_, gLH[i].n);
-    assert(gLH[1].rva == LH_SITE && gLH[2].rva == LH_SKIN && gLH[0].n <= 0x200);
+    assert(gLH[1].rva == LH_SITE && gLH[2].rva == LH_SKIN && gLH[0].n <= 0x280 && gLH[0].rva + 0x280 == BOX);
     B[LH_SITE + 5] = B[LH_SKIN + 5] = 0xC3;
     uint8_t to[12] = { 0x48, 0xB8, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE0 }; void *f = (void *)find; memcpy(to + 2, &f, 8); memcpy(B + LH_FIND, to, 12); f = (void *)entries; memcpy(to + 2, &f, 8); memcpy(B + LH_ENTRIES, to, 12);
     box = (struct box *)(B + BOX); slots();
@@ -113,6 +113,17 @@ int main(void) {
         }
         assert(paint(p, N, 0x378AD10C, USUAL) == OWN && !tint && paint(p, N, 0, 0) == OWN && !tint);
     }
+    /* Lucia's brows: with her hair, in her line alone; 0 = her own. A dyed beard gets its colour into the line it has, painted or not, and never takes the lashes' */
+    { const uint32_t BROWS = 0x7C50AD43, LASH = 0x83A664E7;
+      for (int who = 0; who < 2; who++) for (uint32_t its = 0; its < 2; its++) for (uint32_t s = 0; s <= SLOTS / 2; s++) {
+        FILL(who ? LUCIA : JASON); LINES3(); c[0] = BROWS; box->brows = its * 0xB0BBu; CHOOSE(0, s, 0); CHOOSE(1, s ? SLOTS / 2 + s : 0, 0); run(p, N, CLOTHES, c, 6);
+        assert(c[0] == BROWS && c[1] == (who && its && s ? 0xB0BBu : 6) && c[5] == OWN_B && c[3] == (s ? 0xC0000u + s + (who ? SLOTS / 2 : 0) : OWN_H)); }
+      box->brows = 0;
+      for (uint32_t t = 1; t <= SLOTS; t++) { FILL(JASON); CHOOSE(0, 0, t); box->dyed = 1u << t;
+        LINES3(); c[0] = LASH; assert(run(p, N, STUBBLE, c, 6) == (int)t + 100 && c[5] == 0xE0000u + t && c[0] == LASH && c[1] == 6);
+        LINES3(); c[4] = LASH; assert(run(p, N, STUBBLE, c, 6) == (int)t + 100 && c[4] == LASH && c[5] == OWN_B);
+        LINES3(); box->dyed = ~(1u << t); assert(run(p, N, STUBBLE, c, 6) == (int)t + 100 && !c[5]); }
+      box->dyed = 0; }
     /* numbers no payload writes, slots nobody has written, no beard */
     FILL(JASON); LINES3();
     static const uint16_t WILD[] = { SLOTS + 1, 0x7FFF, 0x8000, 0xFFFF };

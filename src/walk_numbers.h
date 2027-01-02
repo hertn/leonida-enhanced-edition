@@ -6,6 +6,7 @@
 
 /* A switch for this person alone: 1 = the look brings the walk, 0 = Jason or Lucia keep their own. Then the set of clips and the clip in it for the walk, and the two for the
    idle; 0, 0 = none that can be used, the lead's stays. Kent Paul, Kirk, Mandy and Vicki have no walk of their own in the game: it deals them out one of the passers-by's.
+   None was found under the names of Halifax, Shirley, Lori and Annabelle.
    Todd has none either: here he has the general one for heavy men.
    Gallo's idle is the one beside his walk (3971D7D1). His other one (3241675A) is a set of poses without a clip: with it the player gets a T-pose between two movements. */
 #define WALK_JASON(X) \
@@ -19,6 +20,7 @@
     X("Skunk Ape", 1, 0x77284A1Du, 0x83504C9Cu, 0, 0) \
     X("Gallo", 1, 0x80822F7Fu, 0xCF1168B0u, 0xAA74B96Cu, 0x71C21326u) \
     X("Todd", 1, 0x0768E2A6u, 0xCF1168B0u, 0xD5F538A1u, 0x71C21326u) \
+    X("Halifax", 0, 0, 0, 0, 0) \
     X("Kirk", 0, 0, 0, 0, 0) \
 
 #define WALK_LUCIA(X) \
@@ -27,6 +29,9 @@
     X("Andrea", 1, 0x5EFA1030u, 0xCF1168B0u, 0x47F9BDC8u, 0x71C21326u) \
     X("Roxy", 1, 0x3095160Bu, 0xCF1168B0u, 0xB914BE8Fu, 0x71C21326u) \
     X("Bae-Luxe", 1, 0xB914BE8Fu, 0xCF1168B0u, 0x40BE4BDDu, 0x71C21326u) \
+    X("Shirley", 0, 0, 0, 0, 0) \
+    X("Lori", 0, 0, 0, 0, 0) \
+    X("Annabelle", 0, 0, 0, 0, 0) \
 
 /* Where they stand: the lead's everyday walk and idle in the game's list of motions. Collection, motion, 1 = an idle, which number of it (the motion's own, that of one foot
    position, or what that position is mixed from), the foot position, and the lead's own set and clip.

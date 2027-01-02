@@ -488,8 +488,8 @@ address     n  the game                                    Leonida              
 0x55BF873   5  e8c8e6abfc                                  e8f8ca2609                                  Uncensored
 0x573BE66   5  e835f7a0fb                                  e825130e09                                  Prone
 0x573C1CD   5  e8cef3a0fb                                  e8be0f0e09                                  Prone
-0x5B2391A   5  e811318afa                                  e8e1a6cf08                                  Looks, hair and beard of Jason and Lucia
-0x5B2400E   5  e81dceffff                                  e85da1cf08                                  Looks, hair and beard of Jason and Lucia
+0x5B2391A   5  e811318afa                                  e861a6cf08                                  Looks, hair and beard of Jason and Lucia
+0x5B2400E   5  e81dceffff                                  e81da1cf08                                  Looks, hair and beard of Jason and Lucia
 0x5B2F359   6  0f84ac000000                                e9b74cce0890                                No Clothing
 0x5C84D90   1  73                                          eb                                          Explosion Dismemberment
 0x5D3336B   8  c5f2588344010000                            e99085ae08909090                            Lock Criminal Profile
@@ -681,8 +681,8 @@ address     n  the game                                    Leonida              
 0x56C8943   5  e87815a1fc                                  e8283a1609                                  Uncensored
 0x5842536   5  e81595aafb                                  e855acfd08                                  Prone
 0x58428A4   5  e8a791aafb                                  e8e7a8fd08                                  Prone
-0x5C2BABA   5  e8f12380fa                                  e84125bf08                                  Looks, hair and beard of Jason and Lucia
-0x5C2C1AE   5  e81dceffff                                  e8bd1fbf08                                  Looks, hair and beard of Jason and Lucia
+0x5C2BABA   5  e8f12380fa                                  e8c124bf08                                  Looks, hair and beard of Jason and Lucia
+0x5C2C1AE   5  e81dceffff                                  e87d1fbf08                                  Looks, hair and beard of Jason and Lucia
 0x5C38F59   6  0f84ac000000                                e9b7b0bd0890                                No Clothing
 0x5D7A657   1  73                                          eb                                          Explosion Dismemberment
 0x5E29975   9  c4c172588644010000                          e9861f9f0890909090                          Lock Criminal Profile

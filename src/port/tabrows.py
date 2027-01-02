@@ -199,21 +199,21 @@ ROWS = [
      "In a race, opponents behind you get no help to catch up, and those ahead of you no longer slow down to wait. They drive as fast as their "
      "cars can go. In some races of the story too. Works during a race.", "rules", 0x3DF, 0),
     (48, "vip_jason_look", "Jason's Look",
-     "0 = Off, 1 = Cal, 2 = Brian, 3 = Kent Paul, 4 = Raul, 5 = Donnie, 6 = Dre'Quan, 7 = Boobie, 8 = Skunk Ape, 9 = Gallo, 10 = Todd, 11 = Kirk. "
-     "Gives Jason that face, hair, beard, build, height, walk. 3, 11: Jason's walk. Seen after a load. Not in your save.", "looks", 0x3E1, 11),
+     "0 = Off, 1 = Cal, 2 = Brian, 3 = Kent Paul, 4 = Raul, 5 = Donnie, 6 = Dre'Quan, 7 = Boobie, 8 = Skunk Ape, 9 = Gallo, 10 = Todd, 11 = Halifax, 12 = Kirk. "
+     "Gives face, hair, beard, build, height, walk (not 3, 11, 12). Seen when clothes change, walk after a load.", "looks", 0x3E1, 12),
     (57, "vip_lucia_look", "Lucia's Look",
-     "0 = Off, 1 = Mandy, 2 = Vicki, 3 = Andrea, 4 = Roxy, 5 = Bae-Luxe. "
-     "Gives Lucia that face, hair, build, height and walk, with the skin to match, and Vicki's tattoos. Mandy, Vicki: Lucia's walk. Seen after a load. Not in your save.", "looks", 0x3E0, 5),
+     "0 = Off, 1 = Mandy, 2 = Vicki, 3 = Andrea, 4 = Roxy, 5 = Bae-Luxe, 6 = Shirley, 7 = Lori, 8 = Annabelle. "
+     "Gives Lucia that face, hair, skin, build, height, walk. 1, 2, 6 to 8: Lucia's walk. Seen when clothes change, walk after a load.", "looks", 0x3E0, 8),
     (64, "vip_jason_hair", "Jason's Hair",
-     "0 = as Jason's Look says, 1 = his own, 2 = Cal, 3 = Brian, 4 = Kent Paul, 5 = Raul, 6 = Donnie, 7 = Dre'Quan, 8 = Boobie, 9 = Skunk Ape, 10 = Gallo, 11 = Todd, 12 = Kirk. "
-     "Only to mix, a look brings its own. Works alone too. Kirk has none. Seen after a load.", "advanced_looks", 0x3E8, 12),
+     "0 = as Jason's Look says, 1 = his own, 2 = Cal, 3 = Brian, 4 = Kent Paul, 5 = Raul, 6 = Donnie, 7 = Dre'Quan, 8 = Boobie, 9 = Skunk Ape, 10 = Gallo, 11 = Todd, 12 = Halifax, 13 = Kirk. "
+     "Only to mix, a look brings its own. Kirk has none. Seen after a load.", "advanced_looks", 0x3E8, 13),
     (65, "vip_jason_beard", "Jason's Beard",
-     "0 = as Jason's Look says, 1 = his own, 2 = Cal, 3 = Brian, 4 = Kent Paul, 5 = Raul, 6 = Donnie, 7 = Dre'Quan, 8 = Boobie, 9 = Skunk Ape, 10 = Gallo, 11 = Todd. "
-     "Only to mix, a look brings its own. Works alone too. Kent Paul has none. Seen after a load.",
-     "advanced_looks", 0x3E7, 11),
+     "0 = as Jason's Look says, 1 = his own, 2 = Cal, 3 = Brian, 4 = Kent Paul, 5 = Raul, 6 = Donnie, 7 = Dre'Quan, 8 = Boobie, 9 = Skunk Ape, 10 = Gallo, 11 = Todd, 12 = Halifax. "
+     "Only to mix, a look brings its own. Kent Paul has none. Seen after a load.",
+     "advanced_looks", 0x3E7, 12),
     (66, "vip_lucia_hair", "Lucia's Hair",
-     "0 = as Lucia's Look says, 1 = her own, 2 = Mandy, 3 = Vicki, 4 = Andrea, 5 = Roxy, 6 = Bae-Luxe. "
-     "Only to mix, a look brings its own. Works alone too. Seen after a load or a change of clothes.", "advanced_looks", 0x3E6, 6),
+     "0 = as Lucia's Look says, 1 = her own, 2 = Mandy, 3 = Vicki, 4 = Andrea, 5 = Roxy, 6 = Bae-Luxe, 7 = Shirley, 8 = Lori, 9 = Annabelle. "
+     "Only to mix, a look brings its own. Works alone too. Seen after a load or a change of clothes.", "advanced_looks", 0x3E6, 9),
     (61, "vip_more_map_markers", "More Map Markers",
      f"Up to {MARKERS} markers of your own on the map instead of 10. Saves keep them, also without Leonida. With this off, new ones work "
      "again once fewer than 10 are left.", "money", 0x3E1, 0),

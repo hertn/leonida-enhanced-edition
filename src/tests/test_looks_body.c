@@ -52,7 +52,7 @@ static const struct { uint32_t slider; struct { uint32_t preset; int by; uint32_
 #define WITNESSES (int)(sizeof WITNESS / sizeof *WITNESS)
 
 /* ---- what the made-up game has besides */
-#define TRAINING 0x400                    /* the training pieces: so far behind the others in the list's records */
+#define TRAINING 0x600                    /* the training pieces: so far behind the others in the list's records */
 static const uint64_t PRESETS = 0x25000000, CLOTHES = 0x2500C000;
 static int g_scatter;                     /* the sliders of a preset do not lie one behind the other */
 static uint64_t training_at(int who, int i) { return record_at(TRAINING + who * 16 + i); }
@@ -214,6 +214,7 @@ int main(void) {
         { "Skunk Ape", 0x2c9ec5ea546db380ull },
         { "Gallo", 0x6f3279f37566d44eull },
         { "Todd", 0x529909a27cef7217ull },
+        { "Halifax", 0x591d50e901f6a5beull },
         { "Kirk", 0x80e5a346ff7ebb69ull },
         { "Lucia", 0x7d64a24acfe61c6eull },
         { "Mandy", 0x4086cfc71f335828ull },
@@ -221,6 +222,9 @@ int main(void) {
         { "Andrea", 0xe88e6de4d61df328ull },
         { "Roxy", 0x90c14478ffa6dde1ull },
         { "Bae-Luxe", 0xb7048f356e21c18eull },
+        { "Shirley", 0xe3c9998b078469e9ull },
+        { "Lori", 0x8d8beaeeb54d7478ull },
+        { "Annabelle", 0x272d3f78e9bea001ull },
     };
     int right = 1; size_t lines = 0;
     for (P = 0; P < FACE_PLAYERS; P++) for (int w = 0; w < F->sets; w++) {
